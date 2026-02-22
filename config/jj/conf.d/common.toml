@@ -1,0 +1,72 @@
+[ui]
+color = "auto"
+conflict-marker-style = "git"
+default-command = [ "log", "-n", "20", "--reversed" ]
+# default-command = [ "log", "-n", "20", "--reversed", "-r", "latest(master, 20) | visible_heads()" ]
+# default-command = "-h"
+diff-formatter = ":git"
+log-word-wrap = true
+pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
+# paginate = "never"
+
+# diff-editor = "ediff"
+
+[colors]
+prefix = "blue"
+rest = "bright yellow"
+working_copy = { underline = true, bold = false }
+
+[template-aliases]
+'format_timestamp(timestamp)' = 'timestamp.ago() ++ " " ++ timestamp.local().format("%F %R")'
+# 'format_short_signature(signature)' = 'signature.email().local()'
+'format_short_signature(signature)' = 'signature.email().local()'
+
+[templates]
+draft_commit_description = '''
+concat(
+  coalesce(description, default_commit_description, "\n"),
+  surround(
+    "\nJJ: This commit contains the following changes:\n", "",
+    indent("JJ:     ", diff.summary()),
+  ),
+  "JJ: ignore-rest\n",
+  surround(
+    "```diff\n",
+    "```",
+    diff.git(),
+  )
+)
+'''
+
+[aliases]
+ab     = ["abandon"]
+begin  = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ && jj desc", ""]
+bl     = ["blame"]
+blame  = ["file", "annotate"]
+bump   = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj rebase -s \"children($1) & mutable()\" -d $2", ""]
+colo   = ["git", "init", "--colocate"]
+d      = ["desc"]
+de     = ["desc"]
+des    = ["desc"]
+e      = ["edit"]
+eidt   = ["edit"]
+g      = ["git"]
+gf     = ["git", "fetch"]
+gp     = ["git", "push"]
+hs     = ["show"]
+l      = ["util", "exec", "--", "bash", "-c", "set -eo pipefail && jj log -n 20 --reversed -r ::${1:-@}", ""]
+n      = ["new"]
+nd     = ["begin"]
+re     = ["rebase"]
+reb    = ["rebase"]
+res    = ["restore"]
+s      = ["show", "--stat"]
+sh     = ["show"]
+sp     = ["split"]
+spilt  = ["split"]
+sq     = ["squash"]
+ss     = ["show"]
+stub   = ["begin"]
+unlock = ["util", "exec", "--", "bash", "-c", "rm -f .git/index.lock", ""]
+w      = ["workspace"]
+wl     = ["workspace", "list"]
