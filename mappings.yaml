@@ -3,3 +3,4 @@
 # repo and the host machine.
 symlink:
   "config/jj/conf.d/*" : "$HOME/.config/jj/conf.d/*"
+  "config/fish/functions/*" : "$HOME/.config/fish/functions/*"
