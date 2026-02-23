@@ -1,34 +1,41 @@
 [ui]
 color = "auto"
 conflict-marker-style = "git"
-default-command = [ "log", "-n", "20", "--reversed" ]
+default-command = [ "log", "-n", "30", "--reversed" ]
 # default-command = [ "log", "-n", "20", "--reversed", "-r", "latest(master, 20) | visible_heads()" ]
 # default-command = "-h"
 diff-formatter = ":git"
 log-word-wrap = true
-pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
 # paginate = "never"
-
 # diff-editor = "ediff"
+pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
 
 [colors]
-prefix = "blue"
-rest = "bright yellow"
+prefix = "black"
+rest = "bright cyan"
+empty = "blue"
+placeholder = "red"
+# "empty description placeholder" = "blue"
+# "description placeholder" = "blue"
 working_copy = { underline = true, bold = false }
+
+[git]
+# TODO: make anything that doesn't follow proper commit headers private
+private-commits = "description(regex-i:'^ai|wip|dnm|private[: ]?.*')"
 
 [template-aliases]
 'format_timestamp(timestamp)' = 'timestamp.ago() ++ " " ++ timestamp.local().format("%F %R")'
-# 'format_short_signature(signature)' = 'signature.email().local()'
 'format_short_signature(signature)' = 'signature.email().local()'
 
 [templates]
 draft_commit_description = '''
 concat(
-  coalesce(description, default_commit_description, "\n"),
+  coalesce(description, default_commit_description, "\n\n"),
   surround(
     "\nJJ: This commit contains the following changes:\n", "",
     indent("JJ:     ", diff.summary()),
   ),
+  "JJ:\n",
   "JJ: ignore-rest\n",
   surround(
     "```diff\n",
@@ -44,29 +51,50 @@ begin  = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ &&
 bl     = ["blame"]
 blame  = ["file", "annotate"]
 bump   = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj rebase -s \"children($1) & mutable()\" -d $2", ""]
+bs     = ["bookmark", "set"]
 colo   = ["git", "init", "--colocate"]
 d      = ["desc"]
 de     = ["desc"]
 des    = ["desc"]
+di     = ["diff"]
+dup    = ["duplicate"]
 e      = ["edit"]
 eidt   = ["edit"]
 g      = ["git"]
 gf     = ["git", "fetch"]
 gp     = ["git", "push"]
+pg     = ["gp"]
+pr     = ["prev"]
 hs     = ["show"]
-l      = ["util", "exec", "--", "bash", "-c", "set -eo pipefail && jj log -n 20 --reversed -r ::${1:-@}", ""]
+l      = ["util", "exec", "--", "bash", "-c", "set -eo pipefail && jj log -n 20 --reversed -r ${1:-::@}", ""]
 n      = ["new"]
 nd     = ["begin"]
+ne     = ["next", "--edit"]
+par    = ["parallelize"]
+pe     = ["prev", "--edit"]
 re     = ["rebase"]
 reb    = ["rebase"]
 res    = ["restore"]
 s      = ["show", "--stat"]
+ss     = ["show"]
 sh     = ["show"]
 sp     = ["split"]
 spilt  = ["split"]
 sq     = ["squash"]
-ss     = ["show"]
 stub   = ["begin"]
 unlock = ["util", "exec", "--", "bash", "-c", "rm -f .git/index.lock", ""]
+o      = ["op"]
+ol     = ["op", "log", "--reversed", "-n", "30"]
 w      = ["workspace"]
 wl     = ["workspace", "list"]
+wd     = ["workspace", "forget"]
+wf     = ["workspace", "forget"]
+wa     = ["workspace", "add"]
+
+[merge-tools.ediff]
+program = 'sh'
+merge-args = [
+  '-c',
+  'emacsclient -c --eval "(ediff-merge-files-with-ancestor \"$0\" \"$1\" \"$2\" nil \"$3\")"',
+  '$left', '$right', '$base', '$output'
+]
