@@ -11,7 +11,7 @@ log-word-wrap = true
 pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
 
 [colors]
-prefix = "black"
+prefix = "bright red"
 rest = "bright cyan"
 empty = "blue"
 placeholder = "red"
