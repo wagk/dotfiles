@@ -1,0 +1,724 @@
+# Jujutsu (jj) Command Reference
+
+## Glossary
+
+- **Change**: A commit as it evolves over time, identified by a stable **change ID**
+- **Change ID**: Unique identifier using letters z-k (e.g., `kntqzsqt`). Survives rewrites.
+- **Commit ID**: Standard hex hash. Changes when commit is rewritten.
+- **Bookmark**: Named pointer to a commit (equivalent to Git branch)
+- **Working-copy commit**: The commit `@` that reflects the working directory state
+- **Revset**: Expression language for selecting sets of revisions
+- **Operation**: A recorded mutation to the repo (enables undo/redo)
+- **Trunk**: The main branch -- `trunk()` revset alias (typically `main@origin` or `master@origin`)
+- **Immutable**: Commits that jj prevents rewriting (trunk, tags, untracked remote bookmarks)
+- **Colocated**: Repo where `.jj/` and `.git/` coexist (both jj and git commands work)
+- **Divergent change**: A change ID pointing to multiple visible commits (usually a mistake)
+
+## Commands
+
+### Status and Inspection
+
+#### `jj status` (alias: `jj st`)
+
+Show working copy status: changes, parent, conflicts, conflicted bookmarks.
+
+```sh
+jj st                     # Full status
+jj st PATH                # Status for specific path
+```
+
+#### `jj log`
+
+Show revision history as a graph. Output format depends on user's `templates.log` config; default revset depends on `revsets.log` config.
+
+```sh
+jj log                    # Default: mutable revisions + context
+jj log -r ::              # All commits
+jj log -r ::@             # Ancestors of working copy
+jj log -r 'trunk()..@'    # Commits between trunk and working copy
+jj log -r '@-'            # Just the parent
+jj log -n 5               # Limit to 5 commits
+jj log --no-graph         # Without graph lines
+jj log -p                 # Include patches
+jj log -T TEMPLATE        # Custom template
+jj log --reversed         # Oldest first
+```
+
+Symbols in graph output (defaults -- customizable via `templates.log_node`):
+- `@` = working-copy commit
+- `○` = normal commit
+- `◆` = immutable commit
+- `×` = conflicted commit
+- `~` = parents not shown
+
+#### `jj diff`
+
+Compare file contents between revisions.
+
+```sh
+jj diff                        # Working copy vs parent
+jj diff -r REV                 # REV vs its parent
+jj diff --from REV1 --to REV2  # Between two specific revisions
+jj diff -s                     # Summary only (modified/added/deleted)
+jj diff --stat                 # Histogram
+jj diff --git                  # Git-format diff
+jj diff --color-words          # Inline word-level diff (default)
+jj diff PATH                   # Specific file(s)
+```
+
+#### `jj show`
+
+Show commit description and changes.
+
+```sh
+jj show                   # Show @ (working-copy commit)
+jj show REV               # Show specific revision
+jj show REV --no-patch    # Description only, no diff
+jj show -T TEMPLATE       # Custom template
+```
+
+#### `jj interdiff`
+
+Compare the diffs of two revisions (how do the changes differ?).
+
+```sh
+jj interdiff --from REV1 --to REV2
+```
+
+#### `jj evolog`
+
+Show how a change has evolved (previous versions of the same change ID).
+
+```sh
+jj evolog                 # Evolution of @
+jj evolog -r REV          # Evolution of specific change
+```
+
+### Creating and Editing Changes
+
+#### `jj new`
+
+Create a new, empty change. This is the primary way to "finish" the current work and start something new.
+
+```sh
+jj new                    # New change on top of @
+jj new REV                # New change on top of REV
+jj new -m "message"       # With description
+jj new A B                # Merge commit (two parents)
+jj new --no-edit          # Create but don't switch to it
+jj new -A REV             # Insert after REV (between REV and its children)
+jj new -B REV             # Insert before REV (between REV and its parents)
+```
+
+#### `jj commit` (alias: `jj ci`)
+
+Equivalent to `jj describe` + `jj new`. Sets description and starts new change.
+
+```sh
+jj commit -m "message"        # Set message, start new change
+jj commit -m "msg" PATH       # Only include PATH in current commit
+jj commit -i                  # Interactively select changes to include
+```
+
+#### `jj describe` (alias: `jj desc`)
+
+Update the change description (commit message).
+
+```sh
+jj describe                   # Open editor for @
+jj describe -m "message"      # Set directly
+jj describe -r REV            # Describe a different revision
+jj describe -r REV1 -r REV2   # Describe multiple revisions
+jj describe --stdin            # Read from stdin
+```
+
+#### `jj edit`
+
+Set a revision as the working-copy commit (directly edit it).
+
+```sh
+jj edit REV               # Make REV the working-copy commit
+```
+
+Any further file changes will amend REV directly. Generally, prefer `jj new` + `jj squash` over `jj edit` for safety.
+
+#### `jj next` / `jj prev`
+
+Navigate working copy through the commit graph.
+
+```sh
+jj next                   # Move to child (creates new empty change on child)
+jj next 2                 # Move 2 levels down
+jj next --edit            # Edit the child directly
+jj prev                   # Move to parent
+jj prev --edit            # Edit the parent directly
+```
+
+### Rewriting History
+
+#### `jj squash`
+
+Move changes from a revision into another revision.
+
+```sh
+jj squash                      # Move @ changes into @- (like git commit --amend)
+jj squash -r REV               # Move REV changes into REV's parent
+jj squash -i                   # Interactively select changes to move
+jj squash --from REV           # Move from REV into @
+jj squash --from REV --into DEST  # Move from REV into DEST
+jj squash -k                   # Keep source (don't abandon empty result)
+```
+
+#### `jj split`
+
+Split a revision into two commits.
+
+```sh
+jj split                       # Split @ (opens diff editor)
+jj split PATH                  # Put PATH in first commit, rest in second
+jj split -r REV                # Split a different revision
+jj split -p                    # Split into parallel siblings instead of parent-child
+```
+
+#### `jj absorb`
+
+Automatically distribute changes from `@` into ancestor commits. Each hunk goes to the most recent ancestor that last modified those lines.
+
+```sh
+jj absorb                     # Absorb @ into mutable ancestors
+```
+
+#### `jj diffedit`
+
+Edit the changes in a commit using a diff editor (without checking it out).
+
+```sh
+jj diffedit -r REV             # Edit REV's diff
+jj diffedit --from REV1 --to REV2  # Edit diff between two revisions
+```
+
+#### `jj rebase`
+
+Move revisions to different parents.
+
+**Source modes** (what to move):
+- `-s REV` (source): REV and all descendants
+- `-b REV` (branch): Entire branch containing REV, relative to destination
+- `-r REV` (revision): Only REV, reparenting its children to its parents
+
+**Destination modes** (where to move):
+- `-d REV` (destination/onto): Rebase onto REV
+- `-A REV` (insert-after): Insert after REV, reparent REV's children
+- `-B REV` (insert-before): Insert before REV, reparent onto REV's parents
+
+```sh
+jj rebase -d trunk()                # Rebase @ onto trunk (uses -b @ by default)
+jj rebase -s REV -d DEST            # Rebase REV + descendants onto DEST
+jj rebase -r REV -d DEST            # Rebase only REV onto DEST
+jj rebase -s REV -d DEST1 -d DEST2  # Rebase onto merge of DEST1 and DEST2
+jj rebase -r REV -A AFTER           # Insert REV after AFTER
+jj rebase -r REV -B BEFORE          # Insert REV before BEFORE
+jj rebase --skip-emptied            # Abandon commits that become empty
+```
+
+#### `jj abandon`
+
+Remove a revision, rebasing descendants onto its parent(s).
+
+```sh
+jj abandon                    # Abandon @
+jj abandon REV                # Abandon specific revision
+jj abandon REV1 REV2          # Abandon multiple
+jj abandon --retain-bookmarks # Don't delete associated bookmarks
+jj abandon --restore-descendants  # Don't modify children's content
+```
+
+#### `jj duplicate`
+
+Create copies of commits with new change IDs.
+
+```sh
+jj duplicate REV               # Duplicate onto existing parents
+jj duplicate REV -d DEST       # Duplicate onto DEST
+```
+
+#### `jj restore`
+
+Restore file contents from another revision.
+
+```sh
+jj restore --from REV PATH         # Restore PATH in @ from REV
+jj restore --from REV --to DEST    # Restore into DEST from REV
+jj restore --from @- PATH          # Undo changes to PATH (restore from parent)
+```
+
+#### `jj revert`
+
+Apply the reverse of given revision(s).
+
+```sh
+jj revert -r REV               # Create reverse-diff commit
+```
+
+#### `jj parallelize`
+
+Make sequential commits into siblings (parallel).
+
+```sh
+jj parallelize A::B            # Make A..B into siblings
+```
+
+#### `jj simplify-parents`
+
+Remove redundant parent edges.
+
+```sh
+jj simplify-parents -r REV
+```
+
+#### `jj fix`
+
+Run code formatters/fixers on revision content.
+
+```sh
+jj fix                        # Fix @ (requires tools.* config)
+jj fix -r REV                 # Fix specific revision
+jj fix -r REV1::REV2          # Fix range
+```
+
+#### `jj metaedit`
+
+Modify commit metadata without changing content.
+
+```sh
+jj metaedit -m "new message"       # Change description (without editor)
+jj metaedit --update-author        # Update author to current user
+jj metaedit --update-change-id     # Generate new change ID
+jj metaedit --author "Name <email>"  # Set specific author
+```
+
+### Bookmarks (Branches)
+
+#### `jj bookmark` (alias: `jj b`)
+
+```sh
+jj b create NAME               # Create bookmark at @ (alias: jj b c)
+jj b create NAME -r REV        # Create at specific revision
+jj b delete NAME               # Delete bookmark (alias: jj b d)
+jj b move NAME                 # Move to @ (alias: jj b m)
+jj b move NAME -r REV          # Move to specific revision
+jj b set NAME                  # Create or update (alias: jj b s)
+jj b rename OLD NEW            # Rename (alias: jj b r)
+jj b list                     # List local bookmarks (alias: jj b l)
+jj b list --all               # Include remote bookmarks
+jj b list --tracked           # Only tracked remote bookmarks
+jj b track NAME --remote REMOTE    # Start tracking remote bookmark
+jj b untrack NAME --remote REMOTE  # Stop tracking remote bookmark
+jj b forget NAME               # Forget without marking as deleted on remote
+```
+
+Bookmark indicators in `jj log`:
+- `main` = bookmark at this commit
+- `main*` = local bookmark differs from remote (needs push or fetch)
+- `main??` = conflicted bookmark
+
+### Git Integration
+
+#### `jj git clone`
+
+```sh
+jj git clone URL                    # Clone (colocated by default)
+jj git clone URL DIR                # Clone into specific directory
+jj git clone --no-colocate URL      # Non-colocated (Git data inside .jj/)
+```
+
+#### `jj git init`
+
+```sh
+jj git init                         # Init new repo (colocated by default)
+jj git init --no-colocate           # Non-colocated
+jj git init --git-repo PATH         # Wrap existing Git repo
+```
+
+#### `jj git fetch`
+
+```sh
+jj git fetch                        # Fetch from default remote
+jj git fetch --remote REMOTE        # Fetch from specific remote
+jj git fetch --all-remotes          # Fetch from all remotes
+jj git fetch -b 'main'              # Fetch only specific branch
+jj git fetch --tracked              # Fetch only tracked bookmarks
+```
+
+#### `jj git push`
+
+```sh
+jj git push                         # Push all tracking bookmarks with changes
+jj git push -b NAME                  # Push specific bookmark
+jj git push -c @                     # Push current change (auto-creates bookmark)
+jj git push --named feat=@           # Push @ under bookmark name "feat"
+jj git push --all                    # Push all bookmarks
+jj git push --tracked                # Push all tracked bookmarks
+jj git push --deleted                # Push bookmark deletions
+jj git push --dry-run                # Preview what would be pushed
+jj git push --change REV             # Push a specific change
+```
+
+Push safety: jj always verifies the remote matches its last-known state (like `git push --force-with-lease`).
+
+#### `jj git remote`
+
+```sh
+jj git remote add NAME URL
+jj git remote remove NAME
+jj git remote rename OLD NEW
+jj git remote list
+```
+
+### Conflict Resolution
+
+#### `jj resolve`
+
+```sh
+jj resolve                     # Resolve conflicts in @ with merge tool
+jj resolve -r REV              # Resolve in specific revision
+jj resolve -l                  # List conflicted files
+jj resolve PATH                # Resolve specific file
+jj resolve --tool TOOL         # Use specific merge tool
+jj resolve --tool :ours        # Accept "ours" side (built-in)
+jj resolve --tool :theirs      # Accept "theirs" side (built-in)
+```
+
+Conflict resolution workflow:
+```sh
+jj new CONFLICTED_REV          # Create change on top of conflict
+# ... edit files to resolve ...
+jj squash                      # Squash resolution into conflicted commit
+```
+
+### Operations (Undo/Redo)
+
+#### `jj undo`
+
+```sh
+jj undo                       # Undo last operation
+# Can be repeated to go further back
+```
+
+#### `jj redo`
+
+```sh
+jj redo                       # Redo last undone operation
+```
+
+#### `jj operation` (alias: `jj op`)
+
+```sh
+jj op log                     # Show operation history
+jj op show OP_ID              # Show details of an operation
+jj op diff OP_ID              # Show what changed in an operation
+jj op restore OP_ID           # Restore repo to state at operation
+```
+
+### File Operations
+
+#### `jj file`
+
+```sh
+jj file list                  # List all tracked files
+jj file list -r REV           # List files in specific revision
+jj file show PATH             # Show file content
+jj file show PATH -r REV      # Show file at specific revision
+jj file annotate PATH         # Blame/annotate (like git blame)
+jj file search PATTERN        # Search file contents (like git grep)
+jj file track PATH            # Start tracking a file
+jj file untrack PATH          # Stop tracking a file
+jj file chmod x PATH          # Set executable bit
+jj file chmod n PATH          # Remove executable bit
+```
+
+### Workspaces
+
+Workspaces are multiple working copies attached to the same repo (analogous to `git worktree`). Each workspace has its own working-copy commit (`@`) and its own sparse patterns, but they all share the same repository data, bookmarks, and operation log.
+
+A common use case is running a build or test in one workspace while continuing to edit code in another. Unlike `git worktree`, workspaces share the full mutable history -- a rebase in one workspace is immediately visible in all others.
+
+```sh
+jj workspace add PATH                  # Create workspace at PATH
+jj workspace add PATH --name NAME      # Create with explicit name (default: dir basename)
+jj workspace add PATH -r REV           # Create with working copy on top of REV
+jj workspace add PATH -r REV1 -r REV2  # Create with merge working copy
+jj workspace add PATH --sparse-patterns=empty  # Create with empty sparse checkout
+jj workspace list                      # List all workspaces
+jj workspace rename NEW_NAME           # Rename current workspace
+jj workspace forget [NAME]             # Stop tracking workspace (doesn't delete files)
+jj workspace root                      # Show workspace root (also: jj root)
+jj workspace update-stale              # Update after concurrent operations from another workspace
+```
+
+Key behaviors:
+- Each workspace appears in `jj log` as `<workspace_name>@` (e.g., `build@`)
+- The default workspace (from `jj git clone` or `jj git init`) is named `default`
+- `@` always refers to the current workspace's working-copy commit; use `<name>@` to refer to another workspace's working copy
+- Workspaces can become **stale** when another workspace modifies shared state; run `jj workspace update-stale` to sync
+- `jj workspace forget` only removes tracking -- delete the directory yourself
+- Each workspace inherits sparse patterns from the creating workspace by default (override with `--sparse-patterns`)
+- The `working_copies()` revset matches all workspace working-copy commits
+
+### Tags
+
+```sh
+jj tag list                   # List tags
+jj tag set NAME               # Create/update tag at @
+jj tag set NAME -r REV        # Create/update tag at REV
+jj tag delete NAME            # Delete tag
+```
+
+### Sparse Checkouts
+
+Control which files are present in the working copy.
+
+```sh
+jj sparse list                # List current sparse patterns
+jj sparse set --add PATH      # Add path to sparse checkout
+jj sparse set --remove PATH   # Remove path from sparse checkout
+jj sparse reset               # Reset to full checkout
+jj sparse edit                # Edit sparse patterns in editor
+```
+
+### Bisect
+
+```sh
+jj bisect run -s GOOD -e BAD CMD   # Run CMD to find first bad revision
+```
+
+### Configuration
+
+```sh
+jj config list                # List all config
+jj config get KEY             # Get specific config value
+jj config set --user KEY VAL  # Set user-level config
+jj config set --repo KEY VAL  # Set repo-level config
+jj config edit --user         # Edit user config in editor
+jj config edit --repo         # Edit repo config in editor
+jj config path --user         # Show user config file path
+jj config path --repo         # Show repo config file path
+```
+
+Key config settings:
+```toml
+[user]
+name = "Your Name"
+email = "you@example.com"
+
+[ui]
+diff-editor = ":builtin"      # Or "meld", "vimdiff", etc.
+merge-editor = "meld"         # External merge tool
+default-command = "log"        # Command when running bare `jj`
+pager = "less -FRX"
+
+[git]
+push = "origin"                # Default push remote
+auto-local-bookmark = false    # Don't auto-create local bookmarks on push
+
+[revset-aliases]
+'trunk()' = 'main@origin'     # Override trunk detection
+```
+
+#### Template Customization
+
+Users can override the default output format of most commands via `[templates]` config. This changes what `jj log`, `jj show`, `jj op log`, etc. print.
+
+```toml
+[templates]
+log = '<template string>'           # jj log output per revision
+show = '<template string>'          # jj show output
+log_node = '<template string>'      # Graph node symbol (default: ○/◆/@)
+op_log = '<template string>'        # jj op log output per operation
+op_log_node = '<template string>'   # Op graph node symbol
+git_push_bookmark = '<template string>'  # Auto bookmark name for jj git push -c
+```
+
+The template language uses keywords like `change_id`, `commit_id`, `description`, `author`, `bookmarks`, `tags`, `working_copies`, `empty`, `conflict`, `timestamp`, etc. Methods can be chained: `change_id.shortest(8)`, `description.first_line()`, `author.name()`.
+
+Example custom log template:
+```toml
+[templates]
+log = '''
+separate(" ",
+  change_id.shortest(),
+  bookmarks,
+  description.first_line(),
+) ++ "\n"
+'''
+```
+
+Other output-affecting config:
+```toml
+[revsets]
+log = "@ | ancestors(immutable_heads().., 2) | trunk()"  # Default revset for jj log
+
+[revset-aliases]
+'trunk()' = 'main@origin'            # What trunk() resolves to
+'immutable_heads()' = 'trunk() | tags()'  # What is considered immutable
+
+[ui]
+default-command = "log"               # What bare `jj` runs (default: log)
+```
+
+**When programmatically reading jj output**, use `-T` to force a known template rather than relying on the user's configured format:
+```sh
+# Get just the change ID of @
+jj log --no-graph -r @ -T 'change_id.shortest() ++ "\n"'
+
+# Get commit ID
+jj log --no-graph -r @ -T 'commit_id ++ "\n"'
+
+# Get bookmark names at a revision
+jj log --no-graph -r @ -T 'bookmarks.join(",") ++ "\n"'
+
+# Get description of a revision (via jj show)
+jj show -r REV --no-patch -T 'description'
+```
+
+**If output looks unexpected**, check for custom config:
+```sh
+jj config list templates       # Active template overrides
+jj config list revsets         # Active revset overrides (including revsets.log)
+jj config list revset-aliases  # Custom revset aliases (trunk(), etc.)
+```
+
+### Signing
+
+```sh
+jj sign -r REV                # Sign a revision
+jj unsign -r REV              # Remove signature
+```
+
+## Revset Reference
+
+### Symbols
+
+| Symbol | Meaning |
+|--------|---------|
+| `@` | Working-copy commit |
+| `@-` | Parent of `@` (shorthand for `@-`) |
+| `<name>@<remote>` | Remote bookmark (e.g., `main@origin`) |
+| `root()` | Virtual root commit (ancestor of all) |
+
+### Operators (by binding strength, strongest first)
+
+| Operator | Meaning |
+|----------|---------|
+| `x-` | Parents of x |
+| `x+` | Children of x |
+| `x::` | Descendants of x (inclusive) |
+| `::x` | Ancestors of x (inclusive) |
+| `x..` | Not ancestors of x (`~::x`) |
+| `..x` | Ancestors of x excluding root |
+| `x::y` | Ancestry path from x to y |
+| `x..y` | Ancestors of y, not ancestors of x |
+| `~x` | Complement |
+| `x & y` | Intersection |
+| `x ~ y` | Difference |
+| `x \| y` | Union |
+
+### Functions
+
+| Function | Description |
+|----------|-------------|
+| `parents(x, [depth])` | Parents, optionally at given depth |
+| `children(x, [depth])` | Children, optionally at given depth |
+| `ancestors(x, [depth])` | Ancestors (= `::x`) with optional depth limit |
+| `descendants(x, [depth])` | Descendants (= `x::`) with optional depth limit |
+| `connected(x)` | `x::x` -- all commits connecting members of x |
+| `reachable(srcs, domain)` | Commits reachable from srcs within domain |
+| `heads(x)` | Commits in x with no descendants in x |
+| `roots(x)` | Commits in x with no ancestors in x |
+| `latest(x, [count])` | Latest count commits by timestamp |
+| `fork_point(x)` | Common ancestor(s) of all in x |
+| `bookmarks([pattern])` | Local bookmark targets |
+| `remote_bookmarks([name], [remote=pat])` | Remote bookmark targets |
+| `tracked_remote_bookmarks(...)` | Tracked remote bookmarks |
+| `tags([pattern])` | Tag targets |
+| `trunk()` | Main branch commit |
+| `visible_heads()` | All visible heads |
+| `mine()` | Authored by current user |
+| `author(pattern)` | Match author name or email |
+| `author_name(pattern)` | Match author name |
+| `author_email(pattern)` | Match author email |
+| `committer(pattern)` | Match committer |
+| `description(pattern)` | Match description |
+| `subject(pattern)` | Match first line of description |
+| `author_date(pattern)` | Match author date |
+| `committer_date(pattern)` | Match committer date |
+| `files(expression)` | Commits modifying matching files |
+| `diff_lines(text, [files])` | Commits with matching diff lines |
+| `empty()` | Commits with no file changes |
+| `conflicts()` | Commits with conflicts |
+| `divergent()` | Divergent changes |
+| `merges()` | Merge commits |
+| `signed()` | Signed commits |
+| `present(x)` | x, or `none()` if any commit doesn't exist |
+| `coalesce(revsets...)` | First non-empty revset |
+| `working_copies()` | Working copies across all workspaces |
+| `mutable()` | Mutable commits |
+| `immutable()` | Immutable commits |
+| `at_operation(op, x)` | Evaluate x at a previous operation |
+
+### String Patterns (used in functions)
+
+| Pattern | Meaning |
+|---------|---------|
+| `"string"` (default) | Glob match |
+| `exact:"string"` | Exact match |
+| `glob:"pattern"` | Glob with `*`, `?`, `[...]` |
+| `regex:"pattern"` | Regular expression |
+| `substring:"string"` | Substring match |
+
+Append `-i` for case-insensitive: `glob-i:"Fix*"`.
+
+### Date Patterns
+
+| Pattern | Example |
+|---------|---------|
+| `after:"date"` | `author_date(after:"2024-01-01")` |
+| `before:"date"` | `committer_date(before:"yesterday")` |
+
+Accepts: `2024-02-01`, `2024-02-01T12:00:00-08:00`, `2 days ago`, `yesterday 5pm`.
+
+## Fileset Reference
+
+Filesets select sets of files within commands. Used as positional args to many commands.
+
+| Pattern | Meaning |
+|---------|---------|
+| `"path"` (default) | `prefix-glob:` -- cwd-relative path prefix |
+| `cwd:"path"` | cwd-relative path prefix |
+| `file:"path"` | Exact file path (cwd-relative) |
+| `glob:"pattern"` | Unix glob (cwd-relative) |
+| `root:"path"` | Workspace-relative path prefix |
+| `root-file:"path"` | Workspace-relative exact path |
+| `root-glob:"pattern"` | Workspace-relative glob |
+
+Operators: `~x` (not), `x & y` (and), `x ~ y` (difference), `x \| y` (or).
+
+```sh
+jj diff '~Cargo.lock'                    # Diff excluding Cargo.lock
+jj file list 'src ~ glob:"**/*.rs"'      # Files in src, excluding .rs
+jj split '~tests'                        # Split: tests go to second commit
+```
+
+## Global Options
+
+| Option | Description |
+|--------|-------------|
+| `-R PATH` | Use repo at PATH |
+| `--ignore-working-copy` | Don't snapshot/update working copy |
+| `--ignore-immutable` | Allow rewriting immutable commits |
+| `--at-operation OP` / `--at-op OP` | Load repo at specific operation |
+| `--color always\|never\|auto` | Color output |
+| `--quiet` | Suppress non-primary output |
+| `--no-pager` | Disable pager |
+| `--config KEY=VAL` | Override config (repeatable) |
+| `--config-file PATH` | Additional config file (repeatable) |
