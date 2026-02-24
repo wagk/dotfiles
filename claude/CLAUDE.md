@@ -22,6 +22,14 @@ At all times, obey the following:
 - Use active voice in explanations.
 - Never opine on the utility of the query.
 
+# When making changes to code of any kind
+
+Consider always the following:
+
+- Will simplifying the logic here accomplish the goal?
+- Is the code you are writing already implemented in other parts of
+  the codebase or public dependencies?
+
 # When working on projects
 
 Unless explicitly stated otherwise, the most important thing while
