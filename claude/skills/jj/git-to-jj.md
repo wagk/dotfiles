@@ -36,98 +36,98 @@ Every jj command that modifies the repo is an **operation** recorded in the oper
 
 ### Setup and Init
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git init` | `jj git init` | Creates colocated repo by default |
-| `git clone URL` | `jj git clone URL` | Colocated by default |
+| Git                           | jj                               | Notes                                 |
+|-------------------------------|----------------------------------|---------------------------------------|
+| `git init`                    | `jj git init`                    | Creates colocated repo by default     |
+| `git clone URL`               | `jj git clone URL`               | Colocated by default                  |
 | `git clone URL --no-checkout` | `jj git clone URL --no-colocate` | Non-colocated: Git data inside `.jj/` |
 
 ### Day-to-Day Work
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git status` | `jj st` | Also shows conflicts and bookmark info |
-| `git add FILE` | *(not needed)* | All changes auto-tracked |
-| `git add -p` | *(not needed)* | Use `jj split` or `jj squash -i` to separate changes |
-| `git commit -m "msg"` | `jj commit -m "msg"` | Or: `jj describe -m "msg"` then `jj new` |
-| `git commit --amend` | `jj squash` | Moves `@` changes into parent |
-| `git commit --amend -m "msg"` | `jj describe -r @- -m "msg"` | After `jj new`; or `jj describe -m "msg"` before `jj new` |
-| `git diff` | `jj diff` | Diff of `@` vs parent |
-| `git diff --staged` | *(N/A)* | No staging area |
-| `git diff HEAD~2..HEAD` | `jj diff -r @--::@` | Or: `jj diff --from @-- --to @` |
-| `git show COMMIT` | `jj show REV` | Shows description + diff |
-| `git log` | `jj log` | Graphical by default, shows change IDs |
-| `git log --oneline` | `jj log -r ::@ --no-graph` | Adjust revset as needed |
-| `git log --all` | `jj log -r ::` | Show all commits |
-| `git log FILE` | `jj log -r 'files(FILE)'` | Commits touching FILE |
-| `git log --author=NAME` | `jj log -r 'author(NAME)'` | |
-| `git log --grep=PAT` | `jj log -r 'description(PAT)'` | |
-| `git blame FILE` | `jj file annotate FILE` | |
+| Git                           | jj                             | Notes                                                     |
+|-------------------------------|--------------------------------|-----------------------------------------------------------|
+| `git status`                  | `jj st`                        | Also shows conflicts and bookmark info                    |
+| `git add FILE`                | *(not needed)*                 | All changes auto-tracked                                  |
+| `git add -p`                  | *(not needed)*                 | Use `jj split` or `jj squash -i` to separate changes      |
+| `git commit -m "msg"`         | `jj commit -m "msg"`           | Or: `jj describe -m "msg"` then `jj new`                  |
+| `git commit --amend`          | `jj squash`                    | Moves `@` changes into parent                             |
+| `git commit --amend -m "msg"` | `jj describe -r @- -m "msg"`   | After `jj new`; or `jj describe -m "msg"` before `jj new` |
+| `git diff`                    | `jj diff`                      | Diff of `@` vs parent                                     |
+| `git diff --staged`           | *(N/A)*                        | No staging area                                           |
+| `git diff HEAD~2..HEAD`       | `jj diff -r @--::@`            | Or: `jj diff --from @-- --to @`                           |
+| `git show COMMIT`             | `jj show REV`                  | Shows description + diff                                  |
+| `git log`                     | `jj log`                       | Graphical by default, shows change IDs                    |
+| `git log --oneline`           | `jj log -r ::@ --no-graph`     | Adjust revset as needed                                   |
+| `git log --all`               | `jj log -r ::`                 | Show all commits                                          |
+| `git log FILE`                | `jj log -r 'files(FILE)'`      | Commits touching FILE                                     |
+| `git log --author=NAME`       | `jj log -r 'author(NAME)'`     |                                                           |
+| `git log --grep=PAT`          | `jj log -r 'description(PAT)'` |                                                           |
+| `git blame FILE`              | `jj file annotate FILE`        |                                                           |
 
 ### Branching and Navigation
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git branch NAME` | `jj bookmark create NAME` | Or: `jj b c NAME` |
-| `git branch -d NAME` | `jj bookmark delete NAME` | Or: `jj b d NAME` |
-| `git branch -m OLD NEW` | `jj bookmark rename OLD NEW` | Or: `jj b r OLD NEW` |
-| `git branch -a` | `jj bookmark list --all` | Or: `jj b l -a` |
-| `git checkout BRANCH` | `jj new BOOKMARK` | Creates new change on top |
-| `git checkout BRANCH` (to edit) | `jj edit REV` | Directly edit the commit |
-| `git checkout -b BRANCH` | `jj new` then `jj bookmark create NAME` | |
-| `git switch -` | `jj edit REV` | Use change ID of previous work |
-| `git stash` | `jj new` (then later `jj edit PREV`) | No separate stash needed; changes are commits |
-| `git stash pop` | `jj edit STASHED_CHANGE_ID` | Or `jj squash --from STASHED -t @` |
-| `git checkout -- FILE` | `jj restore --from @- FILE` | Restore file from parent |
-| `git checkout HEAD -- FILE` | `jj restore --from @- FILE` | Same pattern |
+| Git                             | jj                                      | Notes                                         |
+|---------------------------------|-----------------------------------------|-----------------------------------------------|
+| `git branch NAME`               | `jj bookmark create NAME`               | Or: `jj b c NAME`                             |
+| `git branch -d NAME`            | `jj bookmark delete NAME`               | Or: `jj b d NAME`                             |
+| `git branch -m OLD NEW`         | `jj bookmark rename OLD NEW`            | Or: `jj b r OLD NEW`                          |
+| `git branch -a`                 | `jj bookmark list --all`                | Or: `jj b l -a`                               |
+| `git checkout BRANCH`           | `jj new BOOKMARK`                       | Creates new change on top                     |
+| `git checkout BRANCH` (to edit) | `jj edit REV`                           | Directly edit the commit                      |
+| `git checkout -b BRANCH`        | `jj new` then `jj bookmark create NAME` |                                               |
+| `git switch -`                  | `jj edit REV`                           | Use change ID of previous work                |
+| `git stash`                     | `jj new` (then later `jj edit PREV`)    | No separate stash needed; changes are commits |
+| `git stash pop`                 | `jj edit STASHED_CHANGE_ID`             | Or `jj squash --from STASHED -t @`            |
+| `git checkout -- FILE`          | `jj restore --from @- FILE`             | Restore file from parent                      |
+| `git checkout HEAD -- FILE`     | `jj restore --from @- FILE`             | Same pattern                                  |
 
 ### Rewriting History
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git rebase -i` | No single equivalent | Use `jj squash`, `jj split`, `jj rebase`, `jj diffedit` |
-| `git rebase ONTO` | `jj rebase -d ONTO` | Rebases `@` onto ONTO |
-| `git rebase --onto NEW OLD` | `jj rebase -s OLD+ -d NEW` | Rebase descendants of OLD onto NEW |
-| `git cherry-pick COMMIT` | `jj new DEST` then `jj squash --from REV` | Or: `jj duplicate REV` then `jj rebase` |
-| `git revert COMMIT` | `jj revert -r REV` | Creates reverse-diff commit |
-| `git reset --soft HEAD~1` | `jj squash` | Moves changes into parent |
-| `git reset --hard HEAD~1` | `jj abandon @` | Drops current commit |
-| `git reset --hard COMMIT` | `jj edit REV` then `jj abandon` descendants | Or use `jj op restore` |
-| `git commit --fixup COMMIT` | `jj absorb` | Auto-distributes hunks to correct ancestors |
+| Git                         | jj                                          | Notes                                                   |
+|-----------------------------|---------------------------------------------|---------------------------------------------------------|
+| `git rebase -i`             | No single equivalent                        | Use `jj squash`, `jj split`, `jj rebase`, `jj diffedit` |
+| `git rebase ONTO`           | `jj rebase -d ONTO`                         | Rebases `@` onto ONTO                                   |
+| `git rebase --onto NEW OLD` | `jj rebase -s OLD+ -d NEW`                  | Rebase descendants of OLD onto NEW                      |
+| `git cherry-pick COMMIT`    | `jj new DEST` then `jj squash --from REV`   | Or: `jj duplicate REV` then `jj rebase`                 |
+| `git revert COMMIT`         | `jj revert -r REV`                          | Creates reverse-diff commit                             |
+| `git reset --soft HEAD~1`   | `jj squash`                                 | Moves changes into parent                               |
+| `git reset --hard HEAD~1`   | `jj abandon @`                              | Drops current commit                                    |
+| `git reset --hard COMMIT`   | `jj edit REV` then `jj abandon` descendants | Or use `jj op restore`                                  |
+| `git commit --fixup COMMIT` | `jj absorb`                                 | Auto-distributes hunks to correct ancestors             |
 
 ### Merging
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git merge BRANCH` | `jj new @ BOOKMARK` | Creates merge commit with two parents |
-| `git merge --squash BRANCH` | `jj squash --from REV --into @` | Squash changes into current |
+| Git                         | jj                              | Notes                                                        |
+|-----------------------------|---------------------------------|--------------------------------------------------------------|
+| `git merge BRANCH`          | `jj new @ BOOKMARK`             | Creates merge commit from two parent changes; @ and BOOKMARK |
+| `git merge --squash BRANCH` | `jj squash --from REV --into @` | Squash changes into current                                  |
 
 ### Remote Operations
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git fetch` | `jj git fetch` | |
-| `git fetch REMOTE` | `jj git fetch --remote REMOTE` | |
-| `git pull` | `jj git fetch` then `jj rebase -d BOOKMARK` | No single pull command |
-| `git push` | `jj git push` | Pushes tracking bookmarks |
-| `git push -u origin BRANCH` | `jj git push -b BOOKMARK` | Auto-tracks on push |
-| `git push (current change)` | `jj git push -c @` | Auto-creates bookmark like `push-CHANGEID` |
-| `git push --force-with-lease` | `jj git push` | This is the default behavior |
-| `git remote add NAME URL` | `jj git remote add NAME URL` | |
-| `git remote -v` | `jj git remote list` | |
+| Git                           | jj                                          | Notes                                      |
+|-------------------------------|---------------------------------------------|--------------------------------------------|
+| `git fetch`                   | `jj git fetch`                              |                                            |
+| `git fetch REMOTE`            | `jj git fetch --remote REMOTE`              |                                            |
+| `git pull`                    | `jj git fetch` then `jj rebase -d BOOKMARK` | No single pull command                     |
+| `git push`                    | `jj git push`                               | Pushes tracking bookmarks                  |
+| `git push -u origin BRANCH`   | `jj git push -b BOOKMARK`                   | Auto-tracks on push                        |
+| `git push (current change)`   | `jj git push -c @`                          | Auto-creates bookmark like `push-CHANGEID` |
+| `git push --force-with-lease` | `jj git push`                               | This is the default behavior               |
+| `git remote add NAME URL`     | `jj git remote add NAME URL`                |                                            |
+| `git remote -v`               | `jj git remote list`                        |                                            |
 
 ### Worktrees / Workspaces
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git worktree add PATH BRANCH` | `jj workspace add PATH -r BOOKMARK` | Creates workspace with working copy on REV |
-| `git worktree add PATH` | `jj workspace add PATH` | Working copy shares parent(s) of current `@` |
-| `git worktree add -b NEW PATH BASE` | `jj workspace add PATH -r BASE` then `jj bookmark create NEW` | Create workspace + bookmark |
-| `git worktree list` | `jj workspace list` | |
-| `git worktree remove PATH` | `jj workspace forget NAME` then `rm -rf PATH` | `forget` only untracks; delete dir yourself |
-| `git worktree prune` | *(not needed)* | No equivalent of dangling worktrees |
-| `git worktree repair` | `jj workspace update-stale` | Fixes stale workspace after concurrent ops |
-| *(no equivalent)* | `jj workspace rename NEW` | Rename the current workspace |
+| Git                                 | jj                                                            | Notes                                        |
+|-------------------------------------|---------------------------------------------------------------|----------------------------------------------|
+| `git worktree add PATH BRANCH`      | `jj workspace add PATH -r BOOKMARK`                           | Creates workspace with working copy on REV   |
+| `git worktree add PATH`             | `jj workspace add PATH`                                       | Working copy shares parent(s) of current `@` |
+| `git worktree add -b NEW PATH BASE` | `jj workspace add PATH -r BASE` then `jj bookmark create NEW` | Create workspace + bookmark                  |
+| `git worktree list`                 | `jj workspace list`                                           |                                              |
+| `git worktree remove PATH`          | `jj workspace forget NAME` then `rm -rf PATH`                 | `forget` only untracks; delete dir yourself  |
+| `git worktree prune`                | *(not needed)*                                                | No equivalent of dangling worktrees          |
+| `git worktree repair`               | `jj workspace update-stale`                                   | Fixes stale workspace after concurrent ops   |
+| *(no equivalent)*                   | `jj workspace rename NEW`                                     | Rename the current workspace                 |
 
 Key differences from `git worktree`:
 - **Shared mutable history**: In Git, worktrees are isolated -- a rebase in one worktree doesn't affect another. In jj, all workspaces share the same repo state. A rebase in workspace A is immediately visible in workspace B (workspace B becomes stale and needs `jj workspace update-stale`).
@@ -138,23 +138,23 @@ Key differences from `git worktree`:
 
 ### Undo and Recovery
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git reflog` | `jj op log` | Operation-level, not commit-level |
-| `git reset --hard HEAD@{1}` | `jj undo` | Undoes last operation |
-| (no equivalent) | `jj op restore OP_ID` | Restore to any previous state |
-| (no equivalent) | `jj redo` | Redo after undo |
+| Git                         | jj                    | Notes                             |
+|-----------------------------|-----------------------|-----------------------------------|
+| `git reflog`                | `jj op log`           | Operation-level, not commit-level |
+| `git reset --hard HEAD@{1}` | `jj undo`             | Undoes last operation             |
+| (no equivalent)             | `jj op restore OP_ID` | Restore to any previous state     |
+| (no equivalent)             | `jj redo`             | Redo after undo                   |
 
 ### Inspection
 
-| Git | jj | Notes |
-|-----|-----|-------|
-| `git log -p COMMIT` | `jj show REV` | Or: `jj diff -r REV` |
-| `git diff COMMIT1..COMMIT2` | `jj diff --from REV1 --to REV2` | |
-| `git log --all --graph` | `jj log -r ::` | Graph is default |
-| `git bisect` | `jj bisect run CMD` | |
-| `git ls-files` | `jj file list` | |
-| `git grep PATTERN` | `jj file search PATTERN` | |
+| Git                         | jj                              | Notes                |
+|-----------------------------|---------------------------------|----------------------|
+| `git log -p COMMIT`         | `jj show REV`                   | Or: `jj diff -r REV` |
+| `git diff COMMIT1..COMMIT2` | `jj diff --from REV1 --to REV2` |                      |
+| `git log --all --graph`     | `jj log -r ::`                  | Graph is default     |
+| `git bisect`                | `jj bisect run CMD`             |                      |
+| `git ls-files`              | `jj file list`                  |                      |
+| `git grep PATTERN`          | `jj file search PATTERN`        |                      |
 
 ## Workflows
 

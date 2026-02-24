@@ -599,90 +599,90 @@ jj unsign -r REV              # Remove signature
 
 ### Symbols
 
-| Symbol | Meaning |
-|--------|---------|
-| `@` | Working-copy commit |
-| `@-` | Parent of `@` (shorthand for `@-`) |
+| Symbol            | Meaning                               |
+|-------------------|---------------------------------------|
+| `@`               | Working-copy commit                   |
+| `@-`              | Parent of `@` (shorthand for `@-`)    |
 | `<name>@<remote>` | Remote bookmark (e.g., `main@origin`) |
-| `root()` | Virtual root commit (ancestor of all) |
+| `root()`          | Virtual root commit (ancestor of all) |
 
 ### Operators (by binding strength, strongest first)
 
-| Operator | Meaning |
-|----------|---------|
-| `x-` | Parents of x |
-| `x+` | Children of x |
-| `x::` | Descendants of x (inclusive) |
-| `::x` | Ancestors of x (inclusive) |
-| `x..` | Not ancestors of x (`~::x`) |
-| `..x` | Ancestors of x excluding root |
-| `x::y` | Ancestry path from x to y |
-| `x..y` | Ancestors of y, not ancestors of x |
-| `~x` | Complement |
-| `x & y` | Intersection |
-| `x ~ y` | Difference |
-| `x \| y` | Union |
+| Operator | Meaning                            |
+|----------|------------------------------------|
+| `x-`     | Parents of x                       |
+| `x+`     | Children of x                      |
+| `x::`    | Descendants of x (inclusive)       |
+| `::x`    | Ancestors of x (inclusive)         |
+| `x..`    | Not ancestors of x (`~::x`)        |
+| `..x`    | Ancestors of x excluding root      |
+| `x::y`   | Ancestry path from x to y          |
+| `x..y`   | Ancestors of y, not ancestors of x |
+| `~x`     | Complement                         |
+| `x & y`  | Intersection                       |
+| `x ~ y`  | Difference                         |
+| `x \| y` | Union                              |
 
 ### Functions
 
-| Function | Description |
-|----------|-------------|
-| `parents(x, [depth])` | Parents, optionally at given depth |
-| `children(x, [depth])` | Children, optionally at given depth |
-| `ancestors(x, [depth])` | Ancestors (= `::x`) with optional depth limit |
-| `descendants(x, [depth])` | Descendants (= `x::`) with optional depth limit |
-| `connected(x)` | `x::x` -- all commits connecting members of x |
-| `reachable(srcs, domain)` | Commits reachable from srcs within domain |
-| `heads(x)` | Commits in x with no descendants in x |
-| `roots(x)` | Commits in x with no ancestors in x |
-| `latest(x, [count])` | Latest count commits by timestamp |
-| `fork_point(x)` | Common ancestor(s) of all in x |
-| `bookmarks([pattern])` | Local bookmark targets |
-| `remote_bookmarks([name], [remote=pat])` | Remote bookmark targets |
-| `tracked_remote_bookmarks(...)` | Tracked remote bookmarks |
-| `tags([pattern])` | Tag targets |
-| `trunk()` | Main branch commit |
-| `visible_heads()` | All visible heads |
-| `mine()` | Authored by current user |
-| `author(pattern)` | Match author name or email |
-| `author_name(pattern)` | Match author name |
-| `author_email(pattern)` | Match author email |
-| `committer(pattern)` | Match committer |
-| `description(pattern)` | Match description |
-| `subject(pattern)` | Match first line of description |
-| `author_date(pattern)` | Match author date |
-| `committer_date(pattern)` | Match committer date |
-| `files(expression)` | Commits modifying matching files |
-| `diff_lines(text, [files])` | Commits with matching diff lines |
-| `empty()` | Commits with no file changes |
-| `conflicts()` | Commits with conflicts |
-| `divergent()` | Divergent changes |
-| `merges()` | Merge commits |
-| `signed()` | Signed commits |
-| `present(x)` | x, or `none()` if any commit doesn't exist |
-| `coalesce(revsets...)` | First non-empty revset |
-| `working_copies()` | Working copies across all workspaces |
-| `mutable()` | Mutable commits |
-| `immutable()` | Immutable commits |
-| `at_operation(op, x)` | Evaluate x at a previous operation |
+| Function                                 | Description                                     |
+|------------------------------------------|-------------------------------------------------|
+| `parents(x, [depth])`                    | Parents, optionally at given depth              |
+| `children(x, [depth])`                   | Children, optionally at given depth             |
+| `ancestors(x, [depth])`                  | Ancestors (= `::x`) with optional depth limit   |
+| `descendants(x, [depth])`                | Descendants (= `x::`) with optional depth limit |
+| `connected(x)`                           | `x::x` -- all commits connecting members of x   |
+| `reachable(srcs, domain)`                | Commits reachable from srcs within domain       |
+| `heads(x)`                               | Commits in x with no descendants in x           |
+| `roots(x)`                               | Commits in x with no ancestors in x             |
+| `latest(x, [count])`                     | Latest count commits by timestamp               |
+| `fork_point(x)`                          | Common ancestor(s) of all in x                  |
+| `bookmarks([pattern])`                   | Local bookmark targets                          |
+| `remote_bookmarks([name], [remote=pat])` | Remote bookmark targets                         |
+| `tracked_remote_bookmarks(...)`          | Tracked remote bookmarks                        |
+| `tags([pattern])`                        | Tag targets                                     |
+| `trunk()`                                | Main branch commit                              |
+| `visible_heads()`                        | All visible heads                               |
+| `mine()`                                 | Authored by current user                        |
+| `author(pattern)`                        | Match author name or email                      |
+| `author_name(pattern)`                   | Match author name                               |
+| `author_email(pattern)`                  | Match author email                              |
+| `committer(pattern)`                     | Match committer                                 |
+| `description(pattern)`                   | Match description                               |
+| `subject(pattern)`                       | Match first line of description                 |
+| `author_date(pattern)`                   | Match author date                               |
+| `committer_date(pattern)`                | Match committer date                            |
+| `files(expression)`                      | Commits modifying matching files                |
+| `diff_lines(text, [files])`              | Commits with matching diff lines                |
+| `empty()`                                | Commits with no file changes                    |
+| `conflicts()`                            | Commits with conflicts                          |
+| `divergent()`                            | Divergent changes                               |
+| `merges()`                               | Merge commits                                   |
+| `signed()`                               | Signed commits                                  |
+| `present(x)`                             | x, or `none()` if any commit doesn't exist      |
+| `coalesce(revsets...)`                   | First non-empty revset                          |
+| `working_copies()`                       | Working copies across all workspaces            |
+| `mutable()`                              | Mutable commits                                 |
+| `immutable()`                            | Immutable commits                               |
+| `at_operation(op, x)`                    | Evaluate x at a previous operation              |
 
 ### String Patterns (used in functions)
 
-| Pattern | Meaning |
-|---------|---------|
-| `"string"` (default) | Glob match |
-| `exact:"string"` | Exact match |
-| `glob:"pattern"` | Glob with `*`, `?`, `[...]` |
-| `regex:"pattern"` | Regular expression |
-| `substring:"string"` | Substring match |
+| Pattern              | Meaning                     |
+|----------------------|-----------------------------|
+| `"string"` (default) | Glob match                  |
+| `exact:"string"`     | Exact match                 |
+| `glob:"pattern"`     | Glob with `*`, `?`, `[...]` |
+| `regex:"pattern"`    | Regular expression          |
+| `substring:"string"` | Substring match             |
 
 Append `-i` for case-insensitive: `glob-i:"Fix*"`.
 
 ### Date Patterns
 
-| Pattern | Example |
-|---------|---------|
-| `after:"date"` | `author_date(after:"2024-01-01")` |
+| Pattern         | Example                              |
+|-----------------|--------------------------------------|
+| `after:"date"`  | `author_date(after:"2024-01-01")`    |
 | `before:"date"` | `committer_date(before:"yesterday")` |
 
 Accepts: `2024-02-01`, `2024-02-01T12:00:00-08:00`, `2 days ago`, `yesterday 5pm`.
@@ -691,15 +691,15 @@ Accepts: `2024-02-01`, `2024-02-01T12:00:00-08:00`, `2 days ago`, `yesterday 5pm
 
 Filesets select sets of files within commands. Used as positional args to many commands.
 
-| Pattern | Meaning |
-|---------|---------|
-| `"path"` (default) | `prefix-glob:` -- cwd-relative path prefix |
-| `cwd:"path"` | cwd-relative path prefix |
-| `file:"path"` | Exact file path (cwd-relative) |
-| `glob:"pattern"` | Unix glob (cwd-relative) |
-| `root:"path"` | Workspace-relative path prefix |
-| `root-file:"path"` | Workspace-relative exact path |
-| `root-glob:"pattern"` | Workspace-relative glob |
+| Pattern               | Meaning                                    |
+|-----------------------|--------------------------------------------|
+| `"path"` (default)    | `prefix-glob:` -- cwd-relative path prefix |
+| `cwd:"path"`          | cwd-relative path prefix                   |
+| `file:"path"`         | Exact file path (cwd-relative)             |
+| `glob:"pattern"`      | Unix glob (cwd-relative)                   |
+| `root:"path"`         | Workspace-relative path prefix             |
+| `root-file:"path"`    | Workspace-relative exact path              |
+| `root-glob:"pattern"` | Workspace-relative glob                    |
 
 Operators: `~x` (not), `x & y` (and), `x ~ y` (difference), `x \| y` (or).
 
@@ -711,14 +711,14 @@ jj split '~tests'                        # Split: tests go to second commit
 
 ## Global Options
 
-| Option | Description |
-|--------|-------------|
-| `-R PATH` | Use repo at PATH |
-| `--ignore-working-copy` | Don't snapshot/update working copy |
-| `--ignore-immutable` | Allow rewriting immutable commits |
-| `--at-operation OP` / `--at-op OP` | Load repo at specific operation |
-| `--color always\|never\|auto` | Color output |
-| `--quiet` | Suppress non-primary output |
-| `--no-pager` | Disable pager |
-| `--config KEY=VAL` | Override config (repeatable) |
-| `--config-file PATH` | Additional config file (repeatable) |
+| Option                             | Description                         |
+|------------------------------------|-------------------------------------|
+| `-R PATH`                          | Use repo at PATH                    |
+| `--ignore-working-copy`            | Don't snapshot/update working copy  |
+| `--ignore-immutable`               | Allow rewriting immutable commits   |
+| `--at-operation OP` / `--at-op OP` | Load repo at specific operation     |
+| `--color always\|never\|auto`      | Color output                        |
+| `--quiet`                          | Suppress non-primary output         |
+| `--no-pager`                       | Disable pager                       |
+| `--config KEY=VAL`                 | Override config (repeatable)        |
+| `--config-file PATH`               | Additional config file (repeatable) |

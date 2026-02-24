@@ -42,16 +42,16 @@ When Claude creates or modifies jj artifacts, they must be clearly identifiable 
 
 ## Key Concepts (vs Git)
 
-| Concept | Git | jj |
-|---------|-----|----|
-| Identity | Commit hash only | **Change ID** (stable) + Commit ID (changes on rewrite) |
-| Working copy | Separate from commits | **IS a commit** (`@`), auto-snapshotted |
-| Staging area | `git add` required | None -- all changes auto-tracked |
-| Branches | `git branch` | **Bookmarks** (`jj bookmark` / `jj b`) |
-| HEAD | Points to branch or commit | `@` = working-copy commit |
-| Undo | `git reflog` + manual recovery | `jj undo` / `jj op restore` (first-class) |
-| Conflicts | Must resolve before commit | **Stored in commits** -- work continues |
-| Rewrite history | `git rebase -i` (interactive) | `jj squash`, `jj split`, `jj diffedit`, `jj rebase` (non-interactive, composable) |
+| Concept         | Git                            | jj                                                                                |
+|-----------------|--------------------------------|-----------------------------------------------------------------------------------|
+| Identity        | Commit hash only               | **Change ID** (stable) + Commit ID (changes on rewrite)                           |
+| Working copy    | Separate from commits          | **IS a commit** (`@`), auto-snapshotted                                           |
+| Staging area    | `git add` required             | None -- all changes auto-tracked                                                  |
+| Branches        | `git branch`                   | **Bookmarks** (`jj bookmark` / `jj b`)                                            |
+| HEAD            | Points to branch or commit     | `@` = working-copy commit                                                         |
+| Undo            | `git reflog` + manual recovery | `jj undo` / `jj op restore` (first-class)                                         |
+| Conflicts       | Must resolve before commit     | **Stored in commits** -- work continues                                           |
+| Rewrite history | `git rebase -i` (interactive)  | `jj squash`, `jj split`, `jj diffedit`, `jj rebase` (non-interactive, composable) |
 
 ## Quick Reference
 
@@ -100,33 +100,33 @@ jj op log                # Show operation history
 
 ### Revsets (Revision Selection)
 
-| Expression | Meaning |
-|-----------|---------|
-| `@` | Working-copy commit |
-| `@-` | Parent of working copy |
-| `@--` | Grandparent |
-| `x-` | Parents of x |
-| `x+` | Children of x |
-| `::x` | Ancestors of x (inclusive) |
-| `x::` | Descendants of x (inclusive) |
-| `x..y` | Ancestors of y, not ancestors of x (like Git's `x..y`) |
-| `x::y` | Descendants of x that are ancestors of y (ancestry-path) |
-| `x \| y` | Union |
-| `x & y` | Intersection |
-| `~x` | Complement (everything not in x) |
-| `bookmarks()` | All local bookmark targets |
-| `remote_bookmarks()` | All remote bookmark targets |
-| `trunk()` | Default branch (main/master@origin) |
-| `mine()` | Commits authored by current user |
-| `description(pat)` | Commits matching description pattern |
-| `author(pat)` | Commits matching author pattern |
-| `empty()` | Commits with no file changes |
-| `conflicts()` | Commits with unresolved conflicts |
-| `heads(x)` | Commits in x with no descendants in x |
-| `roots(x)` | Commits in x with no ancestors in x |
-| `fork_point(x)` | Common ancestor(s) of commits in x |
-| `mutable()` | All mutable (non-immutable) commits |
-| `immutable()` | All immutable commits |
+| Expression           | Meaning                                                  |
+|----------------------|----------------------------------------------------------|
+| `@`                  | Working-copy commit                                      |
+| `@-`                 | Parent of working copy                                   |
+| `@--`                | Grandparent                                              |
+| `x-`                 | Parents of x                                             |
+| `x+`                 | Children of x                                            |
+| `::x`                | Ancestors of x (inclusive)                               |
+| `x::`                | Descendants of x (inclusive)                             |
+| `x..y`               | Ancestors of y, not ancestors of x (like Git's `x..y`)   |
+| `x::y`               | Descendants of x that are ancestors of y (ancestry-path) |
+| `x \| y`             | Union                                                    |
+| `x & y`              | Intersection                                             |
+| `~x`                 | Complement (everything not in x)                         |
+| `bookmarks()`        | All local bookmark targets                               |
+| `remote_bookmarks()` | All remote bookmark targets                              |
+| `trunk()`            | Default branch (main/master@origin)                      |
+| `mine()`             | Commits authored by current user                         |
+| `description(pat)`   | Commits matching description pattern                     |
+| `author(pat)`        | Commits matching author pattern                          |
+| `empty()`            | Commits with no file changes                             |
+| `conflicts()`        | Commits with unresolved conflicts                        |
+| `heads(x)`           | Commits in x with no descendants in x                    |
+| `roots(x)`           | Commits in x with no ancestors in x                      |
+| `fork_point(x)`      | Common ancestor(s) of commits in x                       |
+| `mutable()`          | All mutable (non-immutable) commits                      |
+| `immutable()`        | All immutable commits                                    |
 
 ### Common Patterns
 
@@ -189,12 +189,12 @@ Users can configure custom templates that change the output format of `jj log`, 
 
 ## Common Mistakes
 
-| Mistake | Fix |
-|---------|-----|
-| Using `jj commit` thinking it's like `git commit` | `jj commit` = describe + new. Use `jj describe` to just set message. |
-| Forgetting to `jj new` after finishing work | Working copy IS the commit. Changes keep amending `@`. Run `jj new` to start fresh. |
-| Looking for `git add` equivalent | There is none. All changes are auto-tracked. Use `.gitignore` + `jj file untrack`. |
-| Looking for `git stash` | Use `jj new` to start fresh work, then `jj edit` the old change to resume. Or use multiple bookmarks. |
-| Trying `jj checkout BRANCH` | Use `jj new BOOKMARK` or `jj edit REV`. |
-| Panicking at conflicts after rebase | Conflicts are stored in commits. Work continues. Resolve at your pace. |
-| Using commit IDs instead of change IDs | Prefer change IDs (short alpha strings like `kntqzsqt`). They survive rewrites. |
+| Mistake                                           | Fix                                                                                                   |
+|---------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| Using `jj commit` thinking it's like `git commit` | `jj commit` = describe + new. Use `jj describe` to just set message.                                  |
+| Forgetting to `jj new` after finishing work       | Working copy IS the commit. Changes keep amending `@`. Run `jj new` to start fresh.                   |
+| Looking for `git add` equivalent                  | There is none. All changes are auto-tracked. Use `.gitignore` + `jj file untrack`.                    |
+| Looking for `git stash`                           | Use `jj new` to start fresh work, then `jj edit` the old change to resume. Or use multiple bookmarks. |
+| Trying `jj checkout BRANCH`                       | Use `jj new BOOKMARK` or `jj edit REV`.                                                               |
+| Panicking at conflicts after rebase               | Conflicts are stored in commits. Work continues. Resolve at your pace.                                |
+| Using commit IDs instead of change IDs            | Prefer change IDs (short alpha strings like `kntqzsqt`). They survive rewrites.                       |
