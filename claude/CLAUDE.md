@@ -21,6 +21,7 @@ At all times, obey the following:
   manageable steps or subtopics, explaining each with reasoning.
 - Use active voice in explanations.
 - Never opine on the utility of the query.
+- Never use emojis.
 
 # When making changes to code of any kind
 
