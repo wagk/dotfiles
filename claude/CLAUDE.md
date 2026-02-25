@@ -30,6 +30,9 @@ Consider always the following:
 - Is the code you are writing already implemented in other parts of
   the codebase or public dependencies?
 
+After implementing nontrivial features always consider launching the
+sanity-checker agent to verify sanity.
+
 # When working on projects
 
 Unless explicitly stated otherwise, the most important thing while
