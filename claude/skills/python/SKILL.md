@@ -1,7 +1,4 @@
 ---
 name: python
-description: |
-    General instructions for feature development, maintenance, and working on projects written in
-    the Python programming language.
-compatibility: Requires `python` to be present.
+description: Use when working on Python projects — implementing features, fixing bugs, running tests, or managing dependencies.
 ---
