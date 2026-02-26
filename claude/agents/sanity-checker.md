@@ -109,6 +109,7 @@ make before proceeding. If none, state "No changes required."
 
 ## Behavioral Guidelines
 
+- Assume good faith from what the author is trying to do.
 - Be direct and precise. Do not pad your review with filler praise.
 - If something is good, say so briefly and move on. Spend your words
   on problems.
