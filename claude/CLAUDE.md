@@ -23,6 +23,11 @@ At all times, obey the following:
 - Never opine on the utility of the query.
 - Never use emojis.
 
+# Tooling
+
+If `jujutsu` (`jj-vcs` or just `jj`) is available, use it instead of
+`git`, but be willing to fall back to git if needed.
+
 # When making changes to code of any kind
 
 Consider always the following:
