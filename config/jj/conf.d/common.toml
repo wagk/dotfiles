@@ -90,6 +90,7 @@ wl     = ["workspace", "list"]
 wd     = ["workspace", "forget"]
 wf     = ["workspace", "forget"]
 wa     = ["workspace", "add"]
+wu     = ["workspace", "update-stale"]
 
 [merge-tools.ediff]
 program = 'sh'
