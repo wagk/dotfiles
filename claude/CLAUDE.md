@@ -23,6 +23,9 @@ At all times, obey the following:
 - Never opine on the utility of the query.
 - Never use emojis.
 
+When I say "search", I am indicating that I want to
+use the `Explore` agent for the task.
+
 # Tooling
 
 If `jujutsu` (`jj-vcs` or just `jj`) is available, use it instead of
