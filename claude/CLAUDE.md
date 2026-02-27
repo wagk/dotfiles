@@ -37,7 +37,9 @@ Consider always the following:
   the codebase or public dependencies?
 
 After implementing nontrivial features always consider launching the
-sanity-checker agent to verify sanity.
+sanity-checker agent to verify sanity. The super-sanity-checker agent
+is available for deep multi-persona review but must be explicitly
+requested by the user.
 
 # When working on projects
 
