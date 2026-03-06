@@ -45,8 +45,12 @@ concat(
 )
 '''
 
+[revsets]
+bookmark-advance-to = 'heads(::@ & ~empty())'
+
 [aliases]
 ab     = ["abandon"]
+ar     = ["arrange"]
 begin  = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ && jj desc", ""]
 bl     = ["blame"]
 blame  = ["file", "annotate"]
