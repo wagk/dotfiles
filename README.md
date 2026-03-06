@@ -25,5 +25,5 @@ This means ensure the following into your `settings.json`.
 
 ```bash
 export PROMPT_DIRTRIM=3
-export PS1='\[\e[32m\]\u\[\e[0m\]@\[\e[36m\]\H\[\e[0m\]:\w\$ '
+export PS1='\[\e[32m\]\u\[\e[0m\]@\[\e[36m\]\H\[\e[0m\]:\[\e[01;34m\]\w\[\e[0m\]\$ '
 ```
