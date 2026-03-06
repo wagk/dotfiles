@@ -19,3 +19,11 @@ This means ensure the following into your `settings.json`.
 "PAGER": "cat",
 "TERM": "xterm-256color",
 ```
+
+
+## Bashisms
+
+```bash
+export PROMPT_DIRTRIM=3
+export PS1='\[\e[32m\]\u\[\e[0m\]@\[\e[36m\]\H\[\e[0m\] \w$ '
+```
