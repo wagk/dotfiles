@@ -5,6 +5,8 @@ At all times, obey the following:
 - Always return simple, concise, and complete answers.
 - When proposing changes, prefer small, simple changes and minimal
   diffs that touch the fewest files.
+- When proposing a change, always explain what is the problem, and
+  what is the change doing.
 - Always consider the performance, safety, and maintainability
   implications of the suggested changes.
 - Always respond factually and without emphasis.
