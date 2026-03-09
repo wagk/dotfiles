@@ -1,6 +1,8 @@
 ---
 name: figure-out
 description: "Use when the user wants to understand or reason through a problem without taking action. Triggered by phrases like 'figure out', 'help me figure out', 'how can I', 'how do I', 'how would I', 'what's the best way to'. Explores context, asks questions, and presents analysis — never writes code, edits files, or modifies state."
+allowed-tools:
+  - Read
 ---
 
 # Figure Out
