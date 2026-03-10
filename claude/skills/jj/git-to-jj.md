@@ -1,36 +1,6 @@
 # Git to Jujutsu Translation Guide
 
-## Mental Model Shifts
-
-### 1. The Working Copy IS a Commit
-
-In Git, the working copy is separate from commits. You explicitly stage and commit. In jj, the working copy is always a commit (`@`). Every file change automatically amends `@`. There is no staging area.
-
-**Consequence:** You don't "commit" work -- you **describe** it and then run `jj new` to start the next change. Or use `jj commit -m "msg"` which does both.
-
-### 2. Change IDs vs Commit IDs
-
-Every jj commit has two identifiers:
-- **Change ID**: Stable across rewrites (e.g., `kntqzsqt`). Uses letters z-k.
-- **Commit ID**: Changes when commit is rewritten (e.g., `5d39e19d`). Standard hex hash.
-
-Always prefer change IDs when referring to commits in commands. They survive rebases, squashes, and other rewrites.
-
-### 3. Bookmarks, Not Branches
-
-jj calls what Git calls "branches" **bookmarks**. They are named pointers to commits. Key differences:
-- There is no concept of a "current branch" or "checked-out branch"
-- Bookmarks auto-move when their target commit is rewritten
-- Bookmarks are abandoned (deleted) when their target commit is abandoned
-- Remote bookmarks map directly to Git remote-tracking branches
-
-### 4. Conflicts Are Data, Not Blockers
-
-Git stops you when there are conflicts. jj stores conflicts directly in commits and lets you continue working. Descendants of conflicted commits inherit the conflict. You resolve conflicts at your leisure.
-
-### 5. Operations and Undo
-
-Every jj command that modifies the repo is an **operation** recorded in the operation log. You can undo any operation with `jj undo`, view the operation history with `jj op log`, and even restore to any previous state with `jj op restore`.
+Quick lookup for translating Git commands and workflows to jj equivalents. For jj-specific concepts (change IDs, bookmarks, conflicts-as-data, operations), see the "Key Concepts" table in SKILL.md.
 
 ## Command Translation Table
 
@@ -85,7 +55,7 @@ Every jj command that modifies the repo is an **operation** recorded in the oper
 
 | Git                         | jj                                          | Notes                                                   |
 |-----------------------------|---------------------------------------------|---------------------------------------------------------|
-| `git rebase -i`             | No single equivalent                        | Use `jj squash`, `jj split`, `jj rebase`, `jj diffedit` |
+| `git rebase -i`             | `jj arrange` (TUI) or compose commands      | Use `jj squash`, `jj split`, `jj rebase`, `jj diffedit` |
 | `git rebase ONTO`           | `jj rebase -d ONTO`                         | Rebases `@` onto ONTO                                   |
 | `git rebase --onto NEW OLD` | `jj rebase -s OLD+ -d NEW`                  | Rebase descendants of OLD onto NEW                      |
 | `git cherry-pick COMMIT`    | `jj new DEST` then `jj squash --from REV`   | Or: `jj duplicate REV` then `jj rebase`                 |
@@ -104,15 +74,17 @@ Every jj command that modifies the repo is an **operation** recorded in the oper
 
 ### Remote Operations
 
+**All `jj git push` commands are FORBIDDEN for Claude -- user only.**
+
 | Git                           | jj                                          | Notes                                      |
 |-------------------------------|---------------------------------------------|--------------------------------------------|
 | `git fetch`                   | `jj git fetch`                              |                                            |
 | `git fetch REMOTE`            | `jj git fetch --remote REMOTE`              |                                            |
 | `git pull`                    | `jj git fetch` then `jj rebase -d BOOKMARK` | No single pull command                     |
-| `git push`                    | `jj git push`                               | Pushes tracking bookmarks                  |
-| `git push -u origin BRANCH`   | `jj git push -b BOOKMARK`                   | Auto-tracks on push                        |
-| `git push (current change)`   | `jj git push -c @`                          | Auto-creates bookmark like `push-CHANGEID` |
-| `git push --force-with-lease` | `jj git push`                               | This is the default behavior               |
+| `git push`                    | `jj git push`                               | **User only**                              |
+| `git push -u origin BRANCH`   | `jj git push -b BOOKMARK`                   | **User only**                              |
+| `git push (current change)`   | `jj git push -c @`                          | **User only**                              |
+| `git push --force-with-lease` | `jj git push`                               | **User only** (default behavior)           |
 | `git remote add NAME URL`     | `jj git remote add NAME URL`                |                                            |
 | `git remote -v`               | `jj git remote list`                        |                                            |
 
@@ -152,9 +124,9 @@ Key differences from `git worktree`:
 | `git log -p COMMIT`         | `jj show REV`                   | Or: `jj diff -r REV` |
 | `git diff COMMIT1..COMMIT2` | `jj diff --from REV1 --to REV2` |                      |
 | `git log --all --graph`     | `jj log -r ::`                  | Graph is default     |
-| `git bisect`                | `jj bisect run CMD`             |                      |
+| `git bisect`                | `jj bisect run --range .. CMD`  | Uses `--range`       |
 | `git ls-files`              | `jj file list`                  |                      |
-| `git grep PATTERN`          | `jj file search PATTERN`        |                      |
+| `git grep PATTERN`          | `jj file search -p '*PATTERN*'` | Glob match, not regex |
 
 ## Workflows
 
@@ -176,8 +148,8 @@ jj new -m "add tests"
 jj new -m "update docs"
 # ... edit files ...
 
-# Push for review
-jj git push -b my-feature
+# Push for review (user only -- Claude cannot push)
+# jj git push -b my-feature
 
 # Update from upstream
 jj git fetch
@@ -208,8 +180,8 @@ jj new                    # On top of latest
 # ... make fixes ...
 jj absorb                 # Auto-sends each hunk to correct ancestor
 
-# Push individual changes
-jj git push -c CHANGE_ID
+# Push individual changes (user only -- Claude cannot push)
+# jj git push -c CHANGE_ID
 ```
 
 ### Quick Fix to Earlier Commit

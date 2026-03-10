@@ -117,7 +117,7 @@ Equivalent to `jj describe` + `jj new`. Sets description and starts new change.
 ```sh
 jj commit -m "message"        # Set message, start new change
 jj commit -m "msg" PATH       # Only include PATH in current commit
-jj commit -i                  # Interactively select changes to include
+jj commit -i                  # Opens diff editor (Claude cannot use)
 ```
 
 #### `jj describe` (alias: `jj desc`)
@@ -125,8 +125,8 @@ jj commit -i                  # Interactively select changes to include
 Update the change description (commit message).
 
 ```sh
-jj describe                   # Open editor for @
-jj describe -m "message"      # Set directly
+jj describe                   # Opens $EDITOR (Claude: always use -m instead)
+jj describe -m "message"      # Set directly (preferred for Claude)
 jj describe -r REV            # Describe a different revision
 jj describe -r REV1 -r REV2   # Describe multiple revisions
 jj describe --stdin            # Read from stdin
@@ -163,7 +163,7 @@ Move changes from a revision into another revision.
 ```sh
 jj squash                      # Move @ changes into @- (like git commit --amend)
 jj squash -r REV               # Move REV changes into REV's parent
-jj squash -i                   # Interactively select changes to move
+jj squash -i                   # Opens diff editor (Claude cannot use)
 jj squash --from REV           # Move from REV into @
 jj squash --from REV --into DEST  # Move from REV into DEST
 jj squash -k                   # Keep source (don't abandon empty result)
@@ -174,9 +174,9 @@ jj squash -k                   # Keep source (don't abandon empty result)
 Split a revision into two commits.
 
 ```sh
-jj split                       # Split @ (opens diff editor)
-jj split PATH                  # Put PATH in first commit, rest in second
-jj split -r REV                # Split a different revision
+jj split                       # Opens diff editor (Claude cannot use bare form)
+jj split PATH                  # Put PATH in first commit, rest in second (non-interactive)
+jj split -r REV                # Split a different revision (opens diff editor without PATH)
 jj split -p                    # Split into parallel siblings instead of parent-child
 ```
 
@@ -188,13 +188,13 @@ Automatically distribute changes from `@` into ancestor commits. Each hunk goes 
 jj absorb                     # Absorb @ into mutable ancestors
 ```
 
-#### `jj diffedit`
+#### `jj diffedit` (opens editor -- Claude cannot use)
 
-Edit the changes in a commit using a diff editor (without checking it out).
+Edit the changes in a commit using a diff editor (without checking it out). All forms open an interactive diff editor.
 
 ```sh
-jj diffedit -r REV             # Edit REV's diff
-jj diffedit --from REV1 --to REV2  # Edit diff between two revisions
+jj diffedit -r REV             # Edit REV's diff (opens editor)
+jj diffedit --from REV1 --to REV2  # Edit diff between two revisions (opens editor)
 ```
 
 #### `jj rebase`
@@ -291,10 +291,12 @@ jj fix -r REV1::REV2          # Fix range
 Modify commit metadata without changing content.
 
 ```sh
-jj metaedit -m "new message"       # Change description (without editor)
-jj metaedit --update-author        # Update author to current user
-jj metaedit --update-change-id     # Generate new change ID
-jj metaedit --author "Name <email>"  # Set specific author
+jj metaedit -m "new message"             # Change description (without editor)
+jj metaedit --update-author              # Update author name/email to current user
+jj metaedit --update-author-timestamp    # Update author timestamp to now
+jj metaedit --update-change-id           # Generate new change ID
+jj metaedit --author "Name <email>"      # Set specific author
+jj metaedit --author-timestamp "date"    # Set specific author date
 ```
 
 ### Bookmarks (Branches)
@@ -306,14 +308,17 @@ jj b create NAME               # Create bookmark at @ (alias: jj b c)
 jj b create NAME -r REV        # Create at specific revision
 jj b delete NAME               # Delete bookmark (alias: jj b d)
 jj b move NAME                 # Move to @ (alias: jj b m)
-jj b move NAME -r REV          # Move to specific revision
+jj b move NAME --to REV        # Move to specific revision (alias: -t)
 jj b set NAME                  # Create or update (alias: jj b s)
 jj b rename OLD NEW            # Rename (alias: jj b r)
 jj b list                     # List local bookmarks (alias: jj b l)
 jj b list --all               # Include remote bookmarks
 jj b list --tracked           # Only tracked remote bookmarks
-jj b track NAME --remote REMOTE    # Start tracking remote bookmark
-jj b untrack NAME --remote REMOTE  # Stop tracking remote bookmark
+jj b advance                  # Advance closest bookmarks to @ (alias: jj b a)
+jj b advance --to REV        # Advance closest bookmarks to REV
+jj b advance NAME            # Advance specific bookmark to @
+jj b track NAME --remote REMOTE    # Start tracking remote bookmark (--remote optional)
+jj b untrack NAME --remote REMOTE  # Stop tracking remote bookmark (--remote optional)
 jj b forget NAME               # Forget without marking as deleted on remote
 ```
 
@@ -350,7 +355,7 @@ jj git fetch -b 'main'              # Fetch only specific branch
 jj git fetch --tracked              # Fetch only tracked bookmarks
 ```
 
-#### `jj git push`
+#### `jj git push` (FORBIDDEN for Claude -- user only)
 
 ```sh
 jj git push                         # Push all tracking bookmarks with changes
@@ -380,13 +385,12 @@ jj git remote list
 #### `jj resolve`
 
 ```sh
-jj resolve                     # Resolve conflicts in @ with merge tool
-jj resolve -r REV              # Resolve in specific revision
-jj resolve -l                  # List conflicted files
-jj resolve PATH                # Resolve specific file
-jj resolve --tool TOOL         # Use specific merge tool
-jj resolve --tool :ours        # Accept "ours" side (built-in)
-jj resolve --tool :theirs      # Accept "theirs" side (built-in)
+jj resolve                     # Opens external merge tool (Claude cannot use)
+jj resolve -r REV              # Opens external merge tool (Claude cannot use)
+jj resolve -l                  # List conflicted files (safe -- no editor)
+jj resolve PATH                # Opens external merge tool (Claude cannot use)
+jj resolve --tool :ours        # Accept "ours" side (non-interactive, Claude can use)
+jj resolve --tool :theirs      # Accept "theirs" side (non-interactive, Claude can use)
 ```
 
 Conflict resolution workflow:
@@ -430,7 +434,7 @@ jj file list -r REV           # List files in specific revision
 jj file show PATH             # Show file content
 jj file show PATH -r REV      # Show file at specific revision
 jj file annotate PATH         # Blame/annotate (like git blame)
-jj file search PATTERN        # Search file contents (like git grep)
+jj file search -p PATTERN     # Search file contents (glob match, like git grep)
 jj file track PATH            # Start tracking a file
 jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
@@ -483,13 +487,23 @@ jj sparse list                # List current sparse patterns
 jj sparse set --add PATH      # Add path to sparse checkout
 jj sparse set --remove PATH   # Remove path from sparse checkout
 jj sparse reset               # Reset to full checkout
-jj sparse edit                # Edit sparse patterns in editor
+jj sparse edit                # Opens $EDITOR (Claude cannot use)
+```
+
+### Arrange (TUI -- user only)
+
+Interactively rearrange the commit graph in a TUI editor. Claude cannot use this command.
+
+```sh
+jj arrange                         # Arrange mutable commits reachable from @
+jj arrange -r REVSET               # Arrange specific revisions
 ```
 
 ### Bisect
 
 ```sh
-jj bisect run -s GOOD -e BAD CMD   # Run CMD to find first bad revision
+jj bisect run --range GOOD..BAD CMD   # Run CMD to find first bad revision
+jj bisect run --range GOOD..BAD --find-good CMD  # Find first good revision instead
 ```
 
 ### Configuration
@@ -499,8 +513,8 @@ jj config list                # List all config
 jj config get KEY             # Get specific config value
 jj config set --user KEY VAL  # Set user-level config
 jj config set --repo KEY VAL  # Set repo-level config
-jj config edit --user         # Edit user config in editor
-jj config edit --repo         # Edit repo config in editor
+jj config edit --user         # Opens $EDITOR (Claude cannot use)
+jj config edit --repo         # Opens $EDITOR (Claude cannot use)
 jj config path --user         # Show user config file path
 jj config path --repo         # Show repo config file path
 ```
@@ -586,6 +600,12 @@ jj show -r REV --no-patch -T 'description'
 jj config list templates       # Active template overrides
 jj config list revsets         # Active revset overrides (including revsets.log)
 jj config list revset-aliases  # Custom revset aliases (trunk(), etc.)
+```
+
+### Gerrit Integration
+
+```sh
+jj gerrit upload               # Upload changes to Gerrit for code review
 ```
 
 ### Signing

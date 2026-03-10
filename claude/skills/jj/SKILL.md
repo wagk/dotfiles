@@ -1,6 +1,6 @@
 ---
 name: jj
-description: Use when working in a Jujutsu (jj) repository, performing version control operations, or translating Git workflows to jj equivalents. Covers commits, bookmarks, revsets, rebasing, conflicts, and Git interop.
+description: Use when working in a Jujutsu (jj) repository, performing jj version control operations, or translating Git workflows to jj equivalents.
 ---
 
 # Using Jujutsu (jj)
@@ -76,8 +76,7 @@ jj describe -m "msg"     # Set/update description of @ (or -r REV)
 jj edit REV              # Set REV as working-copy commit (resume editing)
 jj next / jj prev        # Navigate working copy to child/parent
 jj squash                # Move @'s changes into parent (like git commit --amend)
-jj squash -i             # Interactively select which changes to move to parent
-jj split                 # Split @ into two sequential commits
+jj split PATH            # Put PATH changes in first commit, rest in second
 jj abandon REV           # Remove commit, rebase descendants onto its parent
 
 jj rebase -s REV -d DEST # Rebase REV and descendants onto DEST
@@ -87,12 +86,12 @@ jj absorb                # Auto-distribute changes into ancestor stack
 jj bookmark create NAME  # Create bookmark at @ (alias: jj b c NAME)
 jj bookmark move NAME    # Move bookmark (alias: jj b m NAME)
 jj bookmark set NAME     # Create or update bookmark
+jj bookmark advance      # Advance closest bookmarks to @ (alias: jj b a)
 jj bookmark list         # List bookmarks (alias: jj b l)
 
 jj git fetch             # Fetch from remote
-jj git push              # Push tracking bookmarks
-jj git push -c @         # Push current change (auto-creates bookmark)
 jj git clone URL         # Clone Git repo
+# NOTE: jj git push is FORBIDDEN for Claude -- user only
 
 jj undo                  # Undo last operation
 jj op log                # Show operation history
@@ -100,33 +99,9 @@ jj op log                # Show operation history
 
 ### Revsets (Revision Selection)
 
-| Expression           | Meaning                                                  |
-|----------------------|----------------------------------------------------------|
-| `@`                  | Working-copy commit                                      |
-| `@-`                 | Parent of working copy                                   |
-| `@--`                | Grandparent                                              |
-| `x-`                 | Parents of x                                             |
-| `x+`                 | Children of x                                            |
-| `::x`                | Ancestors of x (inclusive)                               |
-| `x::`                | Descendants of x (inclusive)                             |
-| `x..y`               | Ancestors of y, not ancestors of x (like Git's `x..y`)   |
-| `x::y`               | Descendants of x that are ancestors of y (ancestry-path) |
-| `x \| y`             | Union                                                    |
-| `x & y`              | Intersection                                             |
-| `~x`                 | Complement (everything not in x)                         |
-| `bookmarks()`        | All local bookmark targets                               |
-| `remote_bookmarks()` | All remote bookmark targets                              |
-| `trunk()`            | Default branch (main/master@origin)                      |
-| `mine()`             | Commits authored by current user                         |
-| `description(pat)`   | Commits matching description pattern                     |
-| `author(pat)`        | Commits matching author pattern                          |
-| `empty()`            | Commits with no file changes                             |
-| `conflicts()`        | Commits with unresolved conflicts                        |
-| `heads(x)`           | Commits in x with no descendants in x                    |
-| `roots(x)`           | Commits in x with no ancestors in x                      |
-| `fork_point(x)`      | Common ancestor(s) of commits in x                       |
-| `mutable()`          | All mutable (non-immutable) commits                      |
-| `immutable()`        | All immutable commits                                    |
+Key revset expressions: `@` (working copy), `@-` (parent), `@--` (grandparent), `x-` (parents), `x+` (children), `::x` (ancestors), `x::` (descendants), `x..y` (range), `x | y` (union), `x & y` (intersection), `~x` (complement), `trunk()`, `mine()`, `bookmarks()`, `mutable()`, `conflicts()`, `empty()`, `description(pat)`, `author(pat)`.
+
+See jj-reference.md for the full revset reference with all functions, operators, and string patterns.
 
 ### Common Patterns
 
@@ -148,19 +123,18 @@ jj new CONFLICTED_REV
 # ... fix files ...
 jj squash
 
-# Interactive rebase (move parts of a commit)
-jj squash -i -r REV           # Move parts of REV into its parent
-jj split -r REV               # Split REV into two commits
+# Move parts of a commit (jj squash -i and bare jj split open editors -- Claude cannot use)
+jj split PATH -r REV          # Put PATH in first commit, rest in second (non-interactive)
 
 # Reorder commits
 jj rebase -r CHILD -d NEW_PARENT
 
-# Create feature branch and push
+# Create feature branch
 jj new trunk()
 jj describe -m "my feature"
 jj bookmark create my-feature
 # ... work ...
-jj git push -b my-feature
+# NOTE: push is user-only (jj git push -b my-feature)
 
 # Update from upstream
 jj git fetch
@@ -169,23 +143,10 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 
 ## Custom Templates Warning
 
-Users can configure custom templates that change the output format of `jj log`, `jj show`, `jj status`, `jj op log`, and other commands. The config keys are:
-
-- `templates.log` -- changes `jj log` output
-- `templates.show` -- changes `jj show` output
-- `templates.log_node` -- changes graph node symbols
-- `templates.op_log` -- changes `jj op log` output
-- `templates.op_log_node` -- changes op graph node symbols
-- `templates.git_push_bookmark` -- changes auto-generated bookmark names from `jj git push -c`
-- `revset-aliases` -- changes what revsets like `trunk()` and `immutable_heads()` resolve to
-- `revsets.log` -- changes the default revset for `jj log` (what shows without `-r`)
-- `ui.default-command` -- changes what bare `jj` runs
-
-**When parsing jj output, never assume the default template format.** The fields, ordering, separators, and symbols may all differ from defaults. Instead:
-- Read the actual output and adapt to what is present
-- Use `--template` / `-T` to force a known template when you need structured output (e.g., `jj log --no-graph -r @ -T 'change_id ++ "\n"'`)
+**When parsing jj output, never assume the default template format.** Users configure custom templates that change output format. Instead:
+- Use `-T` to force a known template for structured output (e.g., `jj log --no-graph -r @ -T 'change_id ++ "\n"'`)
 - Use revsets and flags for filtering rather than parsing log output
-- Check `jj config list templates` to see active template overrides
+- See jj-reference.md "Template Customization" section for details
 
 ## Common Mistakes
 
