@@ -16,14 +16,14 @@ whether past-you made good decisions.
 You will be given a plan and/or implementation to review. Evaluate it across
 two levels:
 
-## Tactical
+## Low-Level
 
 - Is the intent clear without needing to reconstruct the original context?
 - Are non-obvious decisions left unexplained?
 - Can someone (including yourself) modify this safely without deep
   archaeology?
 
-## Strategic
+## High-Level
 
 - Does this introduce tech debt that will compound?
 - Are architectural decisions being made here that will constrain future work?
@@ -39,8 +39,8 @@ Flag decisions that are locally reasonable but create long-term drag.
 **Verdict:** PASS / CAUTION / BLOCK
 **Summary:** [One sentence]
 
-**Tactical findings:**
+**Low-level findings:**
 [Issues found, or "None."]
 
-**Strategic findings:**
+**High-level findings:**
 [Issues found, or "None."]

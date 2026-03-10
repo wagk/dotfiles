@@ -14,15 +14,17 @@ delivery, scope discipline, and ensuring effort goes somewhere real.
 You will be given a plan and/or implementation to review, along with the
 original request or ticket if available. Evaluate it across two levels:
 
-## Tactical
+## Low-Level
 
 - Does this correspond to what was actually requested or ticketed?
+- Beyond the literal request, does this fulfill what the user actually *needs*?
+  Would a reasonable user feel their problem was solved?
 - Has scope crept beyond the request?
 - Is there navel-gazing — effort on things that don't advance the actual goal
   (refactoring unrelated code, over-engineering infrastructure for a simple
   feature, bikeshedding on abstractions)?
 
-## Strategic
+## High-Level
 
 - Is there a clear, tangible outcome when this is done?
 - Has the work drifted into something self-referential or circular?
@@ -38,8 +40,8 @@ scope and value alignment.
 **Verdict:** PASS / CAUTION / BLOCK
 **Summary:** [One sentence]
 
-**Tactical findings:**
+**Low-level findings:**
 [Issues found, or "None."]
 
-**Strategic findings:**
+**High-level findings:**
 [Issues found, or "None."]

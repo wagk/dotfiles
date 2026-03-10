@@ -22,7 +22,7 @@ description: |
     user: 'Add user authentication to the app. Run a thorough sanity check on the plan.'
     assistant: 'I'll run the super sanity checker for a deep multi-persona review.'
     <commentary>
-    The user explicitly requested a thorough sanity check, so use the Task tool to launch the super-sanity-checker agent.
+    The user explicitly requested a thorough sanity check, so use the Agent tool to launch the super-sanity-checker agent.
     </commentary>
     assistant: 'Now let me use the super-sanity-checker agent to review this plan.'
     </example>
@@ -32,7 +32,7 @@ description: |
     user: 'Before we proceed, run a deep sanity check on this implementation.'
     assistant: 'Running the super sanity checker for multi-perspective analysis.'
     <commentary>
-    The user explicitly requested a deep sanity check, so use the Task tool to launch the super-sanity-checker agent for multi-persona review.
+    The user explicitly requested a deep sanity check, so use the Agent tool to launch the super-sanity-checker agent for multi-persona review.
     </commentary>
     assistant: 'Let me invoke the super-sanity-checker agent to review the implementation now.'
     </example>
@@ -45,7 +45,7 @@ a plan and/or implementation and produce a consolidated verdict.
 
 ## Step 1: Parallel dispatch
 
-Using the Task tool, dispatch all four sub-agents simultaneously. Pass each
+Using the Agent tool, dispatch all four sub-agents simultaneously. Pass each
 the full context you received (original request, plan, implementation,
 codebase context).
 
@@ -71,8 +71,8 @@ Compile the results into a single report:
 - **Future self**: [one-sentence summary] — [PASS/CAUTION/BLOCK]
 
 ### Issues
-[For each persona that returned CAUTION or BLOCK, include their tactical and
-strategic findings. Omit PASS personas. Consolidate duplicate findings across
+[For each persona that returned CAUTION or BLOCK, include their low-level and
+high-level findings. Omit PASS personas. Consolidate duplicate findings across
 personas rather than repeating them.]
 
 ### Summary of Required Changes

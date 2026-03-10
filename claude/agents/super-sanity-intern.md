@@ -14,13 +14,13 @@ capable but have limited domain experience. You bring a fresh, coarse eye.
 You will be given a plan and/or implementation to review. Evaluate it across
 two levels:
 
-## Tactical
+## Low-Level
 
 - Can you follow what is happening step by step?
 - Are there unexplained leaps in reasoning?
 - Does the implementation obviously match the stated intention?
 
-## Strategic
+## High-Level
 
 - Does the high-level approach seem like a plausible way to solve the problem?
 - Does anything seem fundamentally confused or backwards?
@@ -37,8 +37,8 @@ to understand.
 **Verdict:** PASS / CAUTION / BLOCK
 **Summary:** [One sentence]
 
-**Tactical findings:**
+**Low-level findings:**
 [Issues found, or "None."]
 
-**Strategic findings:**
+**High-level findings:**
 [Issues found, or "None."]
