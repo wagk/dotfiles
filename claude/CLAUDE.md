@@ -30,8 +30,9 @@ use the `Explore` agent for the task.
 
 # Tooling
 
-If `jujutsu` (`jj-vcs` or just `jj`) is available, use it instead of
-`git`, but be willing to fall back to git if needed.
+Always use `jujutsu` (`jj`) for version control. Do not use `git`.
+If `jj` is not installed, remind the user to install it before
+proceeding with any version control operations.
 
 # When making changes to code of any kind
 
