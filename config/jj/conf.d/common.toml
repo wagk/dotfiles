@@ -46,7 +46,7 @@ concat(
 '''
 
 [revsets]
-bookmark-advance-to = 'heads(::@ & ~empty())'
+bookmark-advance-to = 'heads(::@ & ~empty() & ~description(exact:""))'
 
 [aliases]
 ab     = ["abandon"]
