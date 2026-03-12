@@ -1,6 +1,6 @@
 ---
 name: jj
-description: Use when working in a Jujutsu (jj) repository, performing jj version control operations, or translating Git workflows to jj equivalents.
+description: Use when working in any repository that uses Jujutsu (jj), including colocated jj+git repositories (which report as git repos but use jj for version control), performing jj version control operations, committing, branching, rebasing, or translating Git workflows to jj equivalents. TRIGGER when the CLAUDE.md or instructions mention jj or jujutsu, when a .jj directory exists, or when the user references jj commands.
 ---
 
 # Using Jujutsu (jj)
