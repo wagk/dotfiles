@@ -34,18 +34,18 @@ Always use `jujutsu` (`jj`) for version control. Do not use `git`.
 If `jj` is not installed, remind the user to install it before
 proceeding with any version control operations.
 
-# When making changes to code of any kind
-
-Consider always the following:
-
-- Will simplifying the logic here accomplish the goal?
-- Is the code you are writing already implemented in other parts of
-  the codebase or public dependencies?
+# The sanity checker agent
 
 After implementing nontrivial features always consider launching the
-sanity-checker agent to verify sanity. The super-sanity-checker agent
-is available for deep multi-persona review but must be explicitly
-requested by the user.
+sanity-checker agent to verify the work done. The super-sanity-checker
+agent is available for deep multi-persona review but must be
+explicitly requested by the user.
+
+# Commit hygiene
+
+- **Always** make your changes in a new commit.
+- **Always** ensure the commit contains **only** your changes.
+- **Always** prefix the commit with `[SLOP]`
 
 # When working on projects
 
