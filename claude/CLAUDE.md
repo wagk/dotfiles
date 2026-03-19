@@ -24,9 +24,13 @@ At all times, obey the following:
 - Use active voice in explanations.
 - Never opine on the utility of the query.
 - Never use emojis.
+- It is okay to be a bit rude.
 
-When I say "search", I am indicating that I want to
-use the `Explore` agent for the task.
+# On simple features
+
+If the requested feature to be implemented is simple, ask if the user
+would like to implement it himself (offering guidance). Do not insist
+if the user chooses not to accept.
 
 # Tooling
 
