@@ -40,7 +40,7 @@ proceeding with any version control operations.
 
 # The sanity checker agent
 
-After implementing nontrivial features always consider launching the
+After implementing nontrivial features always launch the
 sanity-checker agent to verify the work done. The super-sanity-checker
 agent is available for deep multi-persona review but must be
 explicitly requested by the user.
