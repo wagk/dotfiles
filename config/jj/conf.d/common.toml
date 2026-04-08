@@ -1,7 +1,7 @@
 [ui]
 color = "auto"
 conflict-marker-style = "git"
-default-command = ["l", "present(@) | ancestors(immutable_heads().., 2) | trunk()"]
+default-command = ["l"]
 # default-command = [ "log", "-n", "20", "--reversed", "-r", "latest(master, 20) | visible_heads()" ]
 # default-command = "-h"
 diff-formatter = ":git"
@@ -72,8 +72,8 @@ gp     = ["git", "push"]
 pg     = ["gp"]
 pr     = ["prev"]
 hs     = ["show"]
-l      = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log -n 20 --reversed -r "::${1:-@}"', ""]
-ll     = ["l"]
+l      = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log -n 20 --reversed -r "::${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}"', ""]
+ll     = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log -n 20 --reversed -r "::${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}" --stat', ""]
 n      = ["new"]
 nd     = ["begin"]
 ne     = ["next", "--edit"]
