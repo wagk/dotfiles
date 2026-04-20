@@ -74,6 +74,7 @@ rr     = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log --reve
 g      = ["git"]
 gf     = ["git", "fetch"]
 gp     = ["git", "push"]
+gpn    = ["git", "push", "--named"]
 pg     = ["gp"]
 pr     = ["prev"]
 hs     = ["show"]
