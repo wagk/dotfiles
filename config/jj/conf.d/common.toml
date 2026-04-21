@@ -52,6 +52,7 @@ bookmark-advance-to = 'heads(::@ & ~empty() & ~description(exact:""))'
 [aliases]
 ab     = ["abandon"]
 ar     = ["arrange"]
+bagp   = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj bookmark advance && jj git push", ""]
 begin  = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ && jj desc", ""]
 bl     = ["blame"]
 blame  = ["file", "annotate"]
