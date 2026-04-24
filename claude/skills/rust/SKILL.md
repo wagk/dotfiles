@@ -9,8 +9,13 @@ When checking your work in a Rust project, always first run `cargo
 check --all-features` to cheaply ensure that there is no syntax errors
 before moving on the more expensive checks.
 
-Additionally, strongly prefer to run cargo commands with `--all-targets`, so that the tests, too,
-are also checked.
+Additionally, strongly prefer to run cargo commands with
+`--all-targets`, so that the tests, too, are also checked.
+
+# Final validation
+
+Always finish the development of a feature with `cargo clippy` and a
+full test run to catch any possible dangling errors.
 
 # Documentation
 
