@@ -58,8 +58,8 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git rebase -i`             | `jj arrange` (TUI) or compose commands      | Use `jj squash`, `jj split`, `jj rebase`, `jj diffedit` |
 | `git rebase ONTO`           | `jj rebase -d ONTO`                         | Rebases `@` onto ONTO                                   |
 | `git rebase --onto NEW OLD` | `jj rebase -s OLD+ -d NEW`                  | Rebase descendants of OLD onto NEW                      |
-| `git cherry-pick COMMIT`    | `jj new DEST` then `jj squash --from REV`   | Or: `jj duplicate REV` then `jj rebase`                 |
-| `git revert COMMIT`         | `jj revert -r REV`                          | Creates reverse-diff commit                             |
+| `git cherry-pick COMMIT`    | `jj duplicate REV -o DEST`                  | Or: `jj new DEST` then `jj squash --from REV`           |
+| `git revert COMMIT`         | `jj revert -r REV -o @`                     | Creates reverse-diff commit on top of `@`               |
 | `git reset --soft HEAD~1`   | `jj squash`                                 | Moves changes into parent                               |
 | `git reset --hard HEAD~1`   | `jj abandon @`                              | Drops current commit                                    |
 | `git reset --hard COMMIT`   | `jj edit REV` then `jj abandon` descendants | Or use `jj op restore`                                  |
@@ -124,9 +124,9 @@ Key differences from `git worktree`:
 | `git log -p COMMIT`         | `jj show REV`                   | Or: `jj diff -r REV` |
 | `git diff COMMIT1..COMMIT2` | `jj diff --from REV1 --to REV2` |                      |
 | `git log --all --graph`     | `jj log -r ::`                  | Graph is default     |
-| `git bisect`                | `jj bisect run --range .. CMD`  | Uses `--range`       |
+| `git bisect`                | `jj bisect run --range GOOD..BAD CMD` | Uses `--range`  |
 | `git ls-files`              | `jj file list`                  |                      |
-| `git grep PATTERN`          | `jj file search -p '*PATTERN*'` | Glob match, not regex |
+| `git grep PATTERN`          | `jj file search -p '*PATTERN*'` | Glob match, whole-line |
 
 ## Workflows
 

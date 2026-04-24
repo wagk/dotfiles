@@ -112,24 +112,26 @@ jj new -B REV             # Insert before REV (between REV and its parents)
 
 #### `jj commit` (alias: `jj ci`)
 
-Equivalent to `jj describe` + `jj new`. Sets description and starts new change.
+Without path/`-i` args: equivalent to `jj describe` + `jj new`. With path/`-i` args: similar to `jj split` (selected changes stay in current commit, rest moves to new working-copy commit on top).
 
 ```sh
 jj commit -m "message"        # Set message, start new change
 jj commit -m "msg" PATH       # Only include PATH in current commit
 jj commit -i                  # Opens diff editor (Claude cannot use)
+jj commit --editor            # Force editor even with --message
 ```
 
 #### `jj describe` (alias: `jj desc`)
 
-Update the change description (commit message).
+Update the change description (commit message). Accepts revsets as positional args (default: `@`).
 
 ```sh
 jj describe                   # Opens $EDITOR (Claude: always use -m instead)
 jj describe -m "message"      # Set directly (preferred for Claude)
 jj describe -r REV            # Describe a different revision
-jj describe -r REV1 -r REV2   # Describe multiple revisions
+jj describe REV1 REV2         # Describe multiple revisions (positional)
 jj describe --stdin            # Read from stdin
+jj describe --editor            # Force editor even with --message or --stdin
 ```
 
 #### `jj edit`
@@ -161,12 +163,19 @@ jj prev --edit            # Edit the parent directly
 Move changes from a revision into another revision.
 
 ```sh
-jj squash                      # Move @ changes into @- (like git commit --amend)
-jj squash -r REV               # Move REV changes into REV's parent
-jj squash -i                   # Opens diff editor (Claude cannot use)
-jj squash --from REV           # Move from REV into @
-jj squash --from REV --into DEST  # Move from REV into DEST
-jj squash -k                   # Keep source (don't abandon empty result)
+jj squash                           # Move @ changes into @- (like git commit --amend)
+jj squash -r REV                    # Move REV changes into REV's parent
+jj squash -i                        # Opens diff editor (Claude cannot use)
+jj squash --from REV                # Move from REV into @
+jj squash --from REV --into DEST    # Move from REV into DEST
+jj squash -k                        # Keep source (don't abandon empty result)
+```
+
+Experimental placement options (create a new commit instead of squashing into existing):
+```sh
+jj squash -o DEST                   # (Experimental) Squash onto DEST
+jj squash -A REV                    # (Experimental) Insert squashed commit after REV
+jj squash -B REV                    # (Experimental) Insert squashed commit before REV
 ```
 
 #### `jj split`
@@ -182,10 +191,13 @@ jj split -p                    # Split into parallel siblings instead of parent-
 
 #### `jj absorb`
 
-Automatically distribute changes from `@` into ancestor commits. Each hunk goes to the most recent ancestor that last modified those lines.
+Automatically distribute changes into ancestor commits. Each hunk goes to the most recent ancestor that last modified those lines.
 
 ```sh
-jj absorb                     # Absorb @ into mutable ancestors
+jj absorb                          # Absorb @ into mutable ancestors
+jj absorb PATH                     # Only absorb changes to PATH
+jj absorb -f REV                   # Absorb from a specific revision (default: @)
+jj absorb -t REVSET                # Absorb into specific destinations (default: mutable())
 ```
 
 #### `jj diffedit` (opens editor -- Claude cannot use)
@@ -207,7 +219,7 @@ Move revisions to different parents.
 - `-r REV` (revision): Only REV, reparenting its children to its parents
 
 **Destination modes** (where to move):
-- `-d REV` (destination/onto): Rebase onto REV
+- `-o REV` (`--onto`, alias: `-d`): Rebase onto REV
 - `-A REV` (insert-after): Insert after REV, reparent REV's children
 - `-B REV` (insert-before): Insert before REV, reparent onto REV's parents
 
@@ -223,42 +235,51 @@ jj rebase --skip-emptied            # Abandon commits that become empty
 
 #### `jj abandon`
 
-Remove a revision, rebasing descendants onto its parent(s).
+Remove a revision, rebasing descendants onto its parent(s). Accepts revsets as positional args (default: `@`).
 
 ```sh
 jj abandon                    # Abandon @
 jj abandon REV                # Abandon specific revision
 jj abandon REV1 REV2          # Abandon multiple
-jj abandon --retain-bookmarks # Don't delete associated bookmarks
+jj abandon --retain-bookmarks     # Move bookmarks to parent instead of deleting
 jj abandon --restore-descendants  # Don't modify children's content
 ```
 
 #### `jj duplicate`
 
-Create copies of commits with new change IDs.
+Create copies of commits with new change IDs. Description is customizable via `templates.duplicate_description`.
 
 ```sh
 jj duplicate REV               # Duplicate onto existing parents
-jj duplicate REV -d DEST       # Duplicate onto DEST
+jj duplicate -o DEST           # Duplicate onto DEST (alias: -d)
+jj duplicate -A REV            # Duplicate, insert after REV
+jj duplicate -B REV            # Duplicate, insert before REV
 ```
 
 #### `jj restore`
 
-Restore file contents from another revision.
+Restore file contents from another revision. Without arguments, restores `@` from its parent(s) (similar to `jj abandon` but preserves description/metadata).
 
 ```sh
-jj restore --from REV PATH         # Restore PATH in @ from REV
-jj restore --from REV --to DEST    # Restore into DEST from REV
-jj restore --from @- PATH          # Undo changes to PATH (restore from parent)
+jj restore                          # Restore @ from parent (empty the commit)
+jj restore --from REV PATH          # Restore PATH in @ from REV
+jj restore --from REV --to DEST     # Restore into DEST from REV
+jj restore --from @- PATH           # Undo changes to PATH (restore from parent)
+jj restore -c REV                   # Undo changes in REV (--changes-in)
+jj restore --restore-descendants    # Preserve descendant content when restoring
 ```
 
 #### `jj revert`
 
-Apply the reverse of given revision(s).
+Apply the reverse of given revision(s). Requires explicit placement.
 
 ```sh
-jj revert -r REV               # Create reverse-diff commit
+jj revert -r REV -o DEST            # Create reverse-diff on top of DEST
+jj revert -r REV -A AFTER           # Insert reverse-diff after AFTER
+jj revert -r REV -B BEFORE          # Insert reverse-diff before BEFORE
 ```
+
+Note: `--onto` (`-o`) is aliased as `-d`/`--destination`. A placement option (`-o`, `-A`, or `-B`) is required.
 
 #### `jj parallelize`
 
@@ -288,7 +309,7 @@ jj fix -r REV1::REV2          # Fix range
 
 #### `jj metaedit`
 
-Modify commit metadata without changing content.
+Modify commit metadata without changing content. Accepts revsets as positional args (default: `@`).
 
 ```sh
 jj metaedit -m "new message"             # Change description (without editor)
@@ -296,7 +317,8 @@ jj metaedit --update-author              # Update author name/email to current u
 jj metaedit --update-author-timestamp    # Update author timestamp to now
 jj metaedit --update-change-id           # Generate new change ID
 jj metaedit --author "Name <email>"      # Set specific author
-jj metaedit --author-timestamp "date"    # Set specific author date
+jj metaedit --author-timestamp "date"    # Set specific author date (RFC2822 or RFC3339)
+jj metaedit --force-rewrite              # Rewrite even if no metadata changed (updates committer)
 ```
 
 ### Bookmarks (Branches)
@@ -317,9 +339,11 @@ jj b list --tracked           # Only tracked remote bookmarks
 jj b advance                  # Advance closest bookmarks to @ (alias: jj b a)
 jj b advance --to REV        # Advance closest bookmarks to REV
 jj b advance NAME            # Advance specific bookmark to @
-jj b track NAME --remote REMOTE    # Start tracking remote bookmark (--remote optional)
-jj b untrack NAME --remote REMOTE  # Stop tracking remote bookmark (--remote optional)
-jj b forget NAME               # Forget without marking as deleted on remote
+jj b track NAME                    # Start tracking remote bookmark (all remotes)
+jj b track NAME --remote REMOTE   # Start tracking on specific remote
+jj b untrack NAME                  # Stop tracking remote bookmark (all remotes)
+jj b untrack NAME --remote REMOTE  # Stop tracking on specific remote
+jj b forget NAME               # Forget without marking as deleted on remote (alias: jj b f)
 ```
 
 Bookmark indicators in `jj log`:
@@ -341,7 +365,8 @@ jj git clone --no-colocate URL      # Non-colocated (Git data inside .jj/)
 
 ```sh
 jj git init                         # Init new repo (colocated by default)
-jj git init --no-colocate           # Non-colocated
+jj git init --colocate              # Explicitly colocated (same as default)
+jj git init --no-colocate           # Non-colocated (Git data inside .jj/)
 jj git init --git-repo PATH         # Wrap existing Git repo
 ```
 
@@ -358,15 +383,17 @@ jj git fetch --tracked              # Fetch only tracked bookmarks
 #### `jj git push` (FORBIDDEN for Claude -- user only)
 
 ```sh
-jj git push                         # Push all tracking bookmarks with changes
-jj git push -b NAME                  # Push specific bookmark
-jj git push -c @                     # Push current change (auto-creates bookmark)
-jj git push --named feat=@           # Push @ under bookmark name "feat"
-jj git push --all                    # Push all bookmarks
-jj git push --tracked                # Push all tracked bookmarks
-jj git push --deleted                # Push bookmark deletions
-jj git push --dry-run                # Preview what would be pushed
-jj git push --change REV             # Push a specific change
+jj git push                          # Push tracking bookmarks in remote_bookmarks()..@
+jj git push -b NAME                   # Push specific bookmark
+jj git push -c @                      # Push current change (auto-creates bookmark)
+jj git push --named feat=@            # Push @ under bookmark name "feat"
+jj git push -r REVSET                 # Push bookmarks pointing to these commits
+jj git push --all                     # Push all bookmarks (including new)
+jj git push --tracked                 # Push all tracked bookmarks
+jj git push --deleted                 # Push bookmark deletions
+jj git push --dry-run                 # Preview what would be pushed
+jj git push --allow-empty-description # Allow pushing commits with empty descriptions
+jj git push --allow-private           # Allow pushing private commits (see git.private-commits)
 ```
 
 Push safety: jj always verifies the remote matches its last-known state (like `git push --force-with-lease`).
@@ -419,9 +446,13 @@ jj redo                       # Redo last undone operation
 
 ```sh
 jj op log                     # Show operation history
-jj op show OP_ID              # Show details of an operation
-jj op diff OP_ID              # Show what changed in an operation
+jj op show OP_ID              # Show details of an operation (default: @)
+jj op show -p                 # Show with patches
+jj op diff --op OP_ID         # Show what changed in an operation
+jj op diff --from OP1 --to OP2  # Compare two operations
 jj op restore OP_ID           # Restore repo to state at operation
+jj op revert OP_ID            # Create operation that reverses a specific operation
+jj op abandon ..OP_ID         # Discard old operation history
 ```
 
 ### File Operations
@@ -433,8 +464,8 @@ jj file list                  # List all tracked files
 jj file list -r REV           # List files in specific revision
 jj file show PATH             # Show file content
 jj file show PATH -r REV      # Show file at specific revision
-jj file annotate PATH         # Blame/annotate (like git blame)
-jj file search -p PATTERN     # Search file contents (glob match, like git grep)
+jj file annotate PATH         # Blame/annotate (like git blame), supports -T TEMPLATE
+jj file search -p PATTERN     # Search file contents (glob match, whole-line)
 jj file track PATH            # Start tracking a file
 jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
@@ -502,9 +533,12 @@ jj arrange -r REVSET               # Arrange specific revisions
 ### Bisect
 
 ```sh
-jj bisect run --range GOOD..BAD CMD   # Run CMD to find first bad revision
+jj bisect run --range GOOD..BAD CMD        # Run CMD to find first bad revision
 jj bisect run --range GOOD..BAD --find-good CMD  # Find first good revision instead
+jj bisect run --range v1.0..main -- bash -c "cargo test"  # Use -- for args with dashes
 ```
+
+The target commit ID is available in `$JJ_BISECT_TARGET`. Exit codes: 0 = good, 125 = skip, 127 = abort, other = bad.
 
 ### Configuration
 
@@ -534,6 +568,7 @@ pager = "less -FRX"
 [git]
 push = "origin"                # Default push remote
 auto-local-bookmark = false    # Don't auto-create local bookmarks on push
+private-commits = "none()"    # Commits not allowed to push (default: none())
 
 [revset-aliases]
 'trunk()' = 'main@origin'     # Override trunk detection
@@ -545,12 +580,15 @@ Users can override the default output format of most commands via `[templates]` 
 
 ```toml
 [templates]
-log = '<template string>'           # jj log output per revision
-show = '<template string>'          # jj show output
-log_node = '<template string>'      # Graph node symbol (default: ○/◆/@)
-op_log = '<template string>'        # jj op log output per operation
-op_log_node = '<template string>'   # Op graph node symbol
-git_push_bookmark = '<template string>'  # Auto bookmark name for jj git push -c
+log = '<template string>'                  # jj log output per revision
+show = '<template string>'                 # jj show output
+log_node = '<template string>'             # Graph node symbol (default: ○/◆/@)
+op_log = '<template string>'               # jj op log output per operation
+op_log_node = '<template string>'          # Op graph node symbol
+file_annotate = '<template string>'        # jj file annotate output per line
+git_push_bookmark = '<template string>'    # Auto bookmark name for jj git push -c
+revert_description = '<template string>'   # Description for jj revert commits
+duplicate_description = '<template string>' # Description for jj duplicate commits
 ```
 
 The template language uses keywords like `change_id`, `commit_id`, `description`, `author`, `bookmarks`, `tags`, `working_copies`, `empty`, `conflict`, `timestamp`, etc. Methods can be chained: `change_id.shortest(8)`, `description.first_line()`, `author.name()`.
@@ -619,12 +657,15 @@ jj unsign -r REV              # Remove signature
 
 ### Symbols
 
-| Symbol            | Meaning                               |
-|-------------------|---------------------------------------|
-| `@`               | Working-copy commit                   |
-| `@-`              | Parent of `@` (shorthand for `@-`)    |
-| `<name>@<remote>` | Remote bookmark (e.g., `main@origin`) |
-| `root()`          | Virtual root commit (ancestor of all) |
+| Symbol            | Meaning                                       |
+|-------------------|-----------------------------------------------|
+| `@`               | Working-copy commit                           |
+| `@-`              | Parent of `@`                                 |
+| `<name>@<remote>` | Remote bookmark/tag (e.g., `main@origin`)     |
+| `<change_id>/<n>` | Change offset (nth divergent commit, 0-based) |
+| `root()`          | Virtual root commit (ancestor of all)         |
+
+Symbol resolution priority: tag name > bookmark name > Git ref > commit/change ID. Use `commit_id()` to force ID interpretation.
 
 ### Operators (by binding strength, strongest first)
 
@@ -684,6 +725,7 @@ jj unsign -r REV              # Remove signature
 | `working_copies()`                       | Working copies across all workspaces            |
 | `mutable()`                              | Mutable commits                                 |
 | `immutable()`                            | Immutable commits                               |
+| `commit_id(prefix)`                      | Resolve as commit ID (overrides symbol priority)|
 | `at_operation(op, x)`                    | Evaluate x at a previous operation              |
 
 ### String Patterns (used in functions)

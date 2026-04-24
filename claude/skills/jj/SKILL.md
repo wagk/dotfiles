@@ -81,7 +81,7 @@ jj abandon REV           # Remove commit, rebase descendants onto its parent
 
 jj rebase -s REV -d DEST # Rebase REV and descendants onto DEST
 jj rebase -r REV -d DEST # Rebase only REV (not descendants) onto DEST
-jj absorb                # Auto-distribute changes into ancestor stack
+jj absorb                # Auto-distribute changes into ancestor stack (supports -f/-t and paths)
 
 jj bookmark create NAME  # Create bookmark at @ (alias: jj b c NAME)
 jj bookmark move NAME    # Move bookmark (alias: jj b m NAME)
@@ -99,7 +99,7 @@ jj op log                # Show operation history
 
 ### Revsets (Revision Selection)
 
-Key revset expressions: `@` (working copy), `@-` (parent), `@--` (grandparent), `x-` (parents), `x+` (children), `::x` (ancestors), `x::` (descendants), `x..y` (range), `x | y` (union), `x & y` (intersection), `~x` (complement), `trunk()`, `mine()`, `bookmarks()`, `mutable()`, `conflicts()`, `empty()`, `description(pat)`, `author(pat)`.
+Key revset expressions: `@` (working copy), `@-` (parent), `@--` (grandparent), `x-` (parents), `x+` (children), `::x` (ancestors), `x::` (descendants), `x..y` (range), `x | y` (union), `x & y` (intersection), `~x` (complement), `trunk()`, `mine()`, `bookmarks()`, `mutable()`, `conflicts()`, `empty()`, `description(pat)`, `subject(pat)`, `author(pat)`, `commit_id(prefix)`.
 
 See jj-reference.md for the full revset reference with all functions, operators, and string patterns.
 
@@ -159,3 +159,4 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 | Trying `jj checkout BRANCH`                       | Use `jj new BOOKMARK` or `jj edit REV`.                                                               |
 | Panicking at conflicts after rebase               | Conflicts are stored in commits. Work continues. Resolve at your pace.                                |
 | Using commit IDs instead of change IDs            | Prefer change IDs (short alpha strings like `kntqzsqt`). They survive rewrites.                       |
+| Using `jj revert -r REV` without placement        | `jj revert` now requires `-o`/`-A`/`-B`. Use `jj revert -r REV -o @` to place on top of `@`.         |
