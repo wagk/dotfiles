@@ -154,6 +154,8 @@ evaluate whether it is coherent with its surroundings:
   one would serve the same purpose?
 - Are naming choices consistent with the vocabulary already in use
   across the project?
+- Is existing documentation updated to account for the change? Will
+  new documentation need to be written for this change?
 
 Use Grep and Read to examine the conventions of the surrounding
 codebase — look at how similar problems are solved, what patterns
