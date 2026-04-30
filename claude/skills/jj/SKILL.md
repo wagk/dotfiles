@@ -22,24 +22,6 @@ Run `jj help` for command list. Run `jj help -k <keyword>` for topics: `tutorial
 
 Local operations (commit, rebase, bookmark create, workspace add, etc.) are permitted. Only the user may push.
 
-## AI Attribution
-
-When Claude creates or modifies jj artifacts, they must be clearly identifiable as AI-generated. This applies to:
-
-- **Change descriptions**: Include `[ai]` prefix or `AI-generated` in the description.
-  ```sh
-  jj describe -m "[ai] Refactor auth module to use middleware pattern"
-  jj commit -m "[ai] Add unit tests for parser"
-  ```
-- **Bookmarks**: Prefix with `ai/` when Claude creates them.
-  ```sh
-  jj bookmark create ai/fix-login-bug
-  ```
-- **Workspaces**: Prefix with `ai-` when Claude creates them.
-  ```sh
-  jj workspace add ../repo-test --name ai-test
-  ```
-
 ## Key Concepts (vs Git)
 
 | Concept         | Git                            | jj                                                                                |
