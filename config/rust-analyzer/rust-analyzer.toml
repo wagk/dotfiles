@@ -1,0 +1,46 @@
+[check]
+command = "check"
+
+[cargo]
+allTargets = true
+features = "all"
+
+[completion]
+fullFunctionSignatures.enable = true
+privateEditable.enable = true
+termSearch.enable = true
+
+[references]
+excludeTests = true
+
+[document.symbol.search]
+excludeLocals = false
+
+[diagnostics]
+styleLints.enable = true
+
+[hover.actions]
+references.enable = true
+
+[assist]
+emitMustUse = true
+preferSelf = true
+
+[workspace.symbol.search]
+scope = "workspace"
+kind = "all_symbols"
+
+[inlayHints]
+bindingModeHints.enable = true
+closingBraceHints.minLines = 1
+closureCaptureHints.enable = true
+closureReturnTypeHints.enable = "always"
+discriminantHints.enable = "always"
+expressionAdjustmentHints.enable = "reborrow"
+parameterHints.missingArguments.enable = true
+genericParameterHints.lifetime.enable = true
+genericParameterHints.type.enable = true
+implicitDrops.enable = true
+lifetimeElisionHints.enable = "skip_trivial"
+lifetimeElisionHints.useParameterNames = true
+rangeExclusiveHints.enable = true
