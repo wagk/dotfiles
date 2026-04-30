@@ -43,6 +43,11 @@ Similarly, always use the `emacsclient` skill when working on elisp.
 This will let you directly inspect editor state and give you
 significantly better context quality.
 
+Always prefer `jq` for processing, filtering, and transforming JSON
+data. When a CLI tool outputs JSON, pipe it through `jq` rather than
+using `grep`, `awk`, or `sed` to parse it. Use the `jq` skill for
+reference on syntax and patterns.
+
 # The sanity checker agent
 
 After implementing nontrivial features always launch the
