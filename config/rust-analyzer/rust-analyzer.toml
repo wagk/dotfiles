@@ -44,3 +44,10 @@ implicitDrops.enable = true
 lifetimeElisionHints.enable = "skip_trivial"
 lifetimeElisionHints.useParameterNames = true
 rangeExclusiveHints.enable = true
+
+[lens]
+enable = true
+location = "above_name"
+references.adt.enable = true
+references.method.enable = true
+references.trait.enable = true
