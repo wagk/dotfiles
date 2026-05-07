@@ -5,6 +5,14 @@ description: Use when working with emacs-lisp, inspecting live emacs state, debu
 
 # emacsclient
 
+## Never use `emacs --batch` as a substitute
+
+When probing or verifying any config behavior, **always** use `emacsclient --eval` against a live daemon. Do **not** reach for `emacs --batch -l init.el` as a stand-in.
+
+Batch does not run idle timers or post-command hooks, so async machinery like elpaca's queue processor never drains. Hooks chained off queue completion (`elpaca-after-init-hook`, late `compile-angel-on-load-mode` activation, anything similar) silently fail to fire. A batch run can therefore appear "clean" while in fact masking the very behavior under test — including byte-compilation never happening, packages never finishing install, and after-init hooks never running.
+
+If the live daemon genuinely cannot be disturbed, say so to the user and ask how to proceed (start a separate daemon on a different socket, defer the check, etc.) rather than substituting batch.
+
 Evaluate elisp in the live emacs runtime from the CLI:
 
 ```bash
