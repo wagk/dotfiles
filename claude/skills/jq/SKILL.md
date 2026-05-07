@@ -13,6 +13,29 @@ For recipes, gotchas, and best practices see `references/jq-patterns.md`.
 > to confirm the installed version before relying on builtins from later
 > releases.
 
+## Destructive Operations: FORBIDDEN
+
+**Never redirect jq output back to the input file.** The shell
+truncates the file before jq reads it, destroying the data. This
+includes:
+
+- `jq '.' file.json > file.json` -- **data loss**
+- `jq '.' file.json | sponge file.json`
+- `jq '.' file.json | tee file.json`
+- Any shell construct that overwrites a file jq is reading from
+
+To modify a JSON file in place, always write to a temporary file first:
+
+```bash
+jq '.key = "value"' file.json > file.json.tmp && mv file.json.tmp file.json
+```
+
+Or use `mktemp`:
+
+```bash
+tmp=$(mktemp) && jq '.key = "value"' file.json > "$tmp" && mv "$tmp" file.json
+```
+
 ## Core Filters
 
 Every filter takes an input and produces one or more outputs.

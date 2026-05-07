@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(jq * > *.json)",
+      "Bash(jq * > *.yaml)",
+      "Bash(jq * > *.yml)",
+      "Bash(jq * > *.toml)",
+      "Bash(jq * | sponge *)",
+      "Bash(jq * | tee *)"
+    ]
+  }
+}
