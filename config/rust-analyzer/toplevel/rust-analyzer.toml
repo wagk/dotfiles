@@ -1,0 +1,34 @@
+# Global/User-level rust-analyzer settings.
+# Symlink this to ~/.config/rust-analyzer/rust-analyzer.toml.
+
+[references]
+excludeTests = true
+
+[hover.actions]
+references.enable = true
+
+[inlayHints]
+bindingModeHints.enable = true
+closingBraceHints.minLines = 1
+closureCaptureHints.enable = true
+closureReturnTypeHints.enable = "always"
+discriminantHints.enable = "always"
+expressionAdjustmentHints.enable = "reborrow"
+parameterHints.missingArguments.enable = true
+genericParameterHints.lifetime.enable = true
+genericParameterHints.type.enable = true
+implicitDrops.enable = true
+lifetimeElisionHints.enable = "skip_trivial"
+lifetimeElisionHints.useParameterNames = true
+rangeExclusiveHints.enable = true
+
+[lens]
+enable = true
+location = "above_name"
+implementations.enable = true
+references.adt.enable = true
+references.enumVariant.enable = true
+references.method.enable = true
+references.trait.enable = true
+updateTest.enable = true
+run.enable = true

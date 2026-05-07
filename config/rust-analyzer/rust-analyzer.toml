@@ -1,3 +1,6 @@
+# Workspace-level rust-analyzer settings.
+# Place this in the project root (e.g. ~/repos/my-project/rust-analyzer.toml).
+
 [check]
 command = "check"
 
@@ -10,17 +13,11 @@ fullFunctionSignatures.enable = true
 privateEditable.enable = true
 termSearch.enable = true
 
-[references]
-excludeTests = true
-
 [document.symbol.search]
 excludeLocals = false
 
 [diagnostics]
 styleLints.enable = true
-
-[hover.actions]
-references.enable = true
 
 [assist]
 emitMustUse = true
@@ -29,29 +26,3 @@ preferSelf = true
 [workspace.symbol.search]
 scope = "workspace"
 kind = "all_symbols"
-
-[inlayHints]
-bindingModeHints.enable = true
-closingBraceHints.minLines = 1
-closureCaptureHints.enable = true
-closureReturnTypeHints.enable = "always"
-discriminantHints.enable = "always"
-expressionAdjustmentHints.enable = "reborrow"
-parameterHints.missingArguments.enable = true
-genericParameterHints.lifetime.enable = true
-genericParameterHints.type.enable = true
-implicitDrops.enable = true
-lifetimeElisionHints.enable = "skip_trivial"
-lifetimeElisionHints.useParameterNames = true
-rangeExclusiveHints.enable = true
-
-[lens]
-enable = true
-location = "above_name"
-implementations.enable = true
-references.adt.enable = true
-references.enumVariant.enable = true
-references.method.enable = true
-references.trait.enable = true
-updateTest.enable = true
-run.enable = true
