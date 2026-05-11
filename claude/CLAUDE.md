@@ -40,9 +40,11 @@ Always use `jujutsu` (`jj`) for version control. Do not use `git`. If
 `jj` is not installed, remind the user to install it before proceeding
 with any version control operations.
 
-Similarly, always use the `emacsclient` skill when working on elisp.
+Always use the `emacsclient` skill when working on elisp.
 This will let you directly inspect editor state and give you
 significantly better context quality.
+
+Always use ripgrep over grep.
 
 Always prefer `jq` for processing, filtering, and transforming JSON
 data. When a CLI tool outputs JSON, pipe it through `jq` rather than
