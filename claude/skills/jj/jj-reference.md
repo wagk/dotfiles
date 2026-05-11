@@ -299,12 +299,13 @@ jj simplify-parents -r REV
 
 #### `jj fix`
 
-Run code formatters/fixers on revision content.
+Run code formatters/fixers on revision content. Since v0.41, supports formatting only changed line ranges via `fix.tools.<name>.line-range-arg` and `run-tool-if-zero-line-ranges` configs. Pass `--all-lines` to force whole-file formatting when `line-range-arg` is configured.
 
 ```sh
 jj fix                        # Fix @ (requires tools.* config)
 jj fix -r REV                 # Fix specific revision
 jj fix -r REV1::REV2          # Fix range
+jj fix --all-lines            # Force whole-file (when line-range-arg is set, v0.41+)
 ```
 
 #### `jj metaedit`
@@ -398,6 +399,8 @@ jj git push --allow-private           # Allow pushing private commits (see git.p
 
 Push safety: jj always verifies the remote matches its last-known state (like `git push --force-with-lease`).
 
+Since v0.41, `jj git push --all`/`--tracked`/`-r REVSETS` no longer aborts when a bookmark is private or points to a conflicted commit -- ineligible bookmarks are silently skipped. Inspect output to confirm what was actually pushed.
+
 #### `jj git remote`
 
 ```sh
@@ -465,7 +468,9 @@ jj file list -r REV           # List files in specific revision
 jj file show PATH             # Show file content
 jj file show PATH -r REV      # Show file at specific revision
 jj file annotate PATH         # Blame/annotate (like git blame), supports -T TEMPLATE
-jj file search -p PATTERN     # Search file contents (glob match, whole-line)
+jj file search -p PATTERN     # Search file contents (regex by default since v0.41)
+jj file search -p 'glob:*foo*'   # Use glob via kind:pattern syntax (v0.41+)
+jj file search -p 'substring:foo' # Substring match via kind:pattern syntax (v0.41+)
 jj file track PATH            # Start tracking a file
 jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
@@ -644,6 +649,11 @@ jj config list revset-aliases  # Custom revset aliases (trunk(), etc.)
 
 ```sh
 jj gerrit upload               # Upload changes to Gerrit for code review
+jj gerrit upload -r REV        # Upload specific revision
+jj gerrit upload -m "msg"      # With message (v0.41+)
+jj gerrit upload --edit        # Edit the change set on Gerrit (v0.41+)
+jj gerrit upload --merged      # Mark as merged (v0.41+)
+jj gerrit upload --hashtag a --hashtag b  # Multiple hashtags (v0.41+)
 ```
 
 ### Signing
@@ -779,6 +789,7 @@ jj split '~tests'                        # Split: tests go to second commit
 | `--ignore-working-copy`            | Don't snapshot/update working copy  |
 | `--ignore-immutable`               | Allow rewriting immutable commits   |
 | `--at-operation OP` / `--at-op OP` | Load repo at specific operation     |
+| `--no-integrate-operation`         | Skip op-log integration and working-copy update (v0.41+) |
 | `--color always\|never\|auto`      | Color output                        |
 | `--quiet`                          | Suppress non-primary output         |
 | `--no-pager`                       | Disable pager                       |

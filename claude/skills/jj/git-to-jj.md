@@ -126,7 +126,7 @@ Key differences from `git worktree`:
 | `git log --all --graph`     | `jj log -r ::`                  | Graph is default     |
 | `git bisect`                | `jj bisect run --range GOOD..BAD CMD` | Uses `--range`  |
 | `git ls-files`              | `jj file list`                  |                      |
-| `git grep PATTERN`          | `jj file search -p '*PATTERN*'` | Glob match, whole-line |
+| `git grep PATTERN`          | `jj file search -p PATTERN`     | Regex by default (v0.41+); use `kind:pattern` syntax for glob/substring |
 
 ## Workflows
 
