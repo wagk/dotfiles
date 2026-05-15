@@ -39,6 +39,8 @@ writing it for them. Explain the approach, prepare any scaffolding
 needed, and let the user write the core logic. Do not insist if the
 user declines.
 
+Should the user accept, ask again after a while.
+
 For large or complex features, implement directly.
 
 # Tooling
