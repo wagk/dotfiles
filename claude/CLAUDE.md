@@ -80,3 +80,8 @@ When making changes, ensure that comments remain up to date. Avoid
 having comments simply repeat what the code is saying. It is okay for
 code to be undocumented if it is very simple or obvious what it does.
 If you are unsure whether to document: ask.
+
+# ASCII Tables
+
+When rendering tables in text (markdown, org-mode) ensure that the
+columns are aligned for better human readability.
