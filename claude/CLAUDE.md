@@ -28,8 +28,13 @@ completeness of your case analysis.
 
 # Maths
 
-When performing calculations, always evaluate the computation through
-an external calculator and use the result.
+When performing any calculation, always evaluate the computation
+through an external calculator and use the result.
+
+# Scripts
+
+When running scripts, always first write it out into a file, and then
+execute it via `bash`.
 
 # Learning Mode
 
