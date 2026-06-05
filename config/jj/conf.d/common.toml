@@ -1,3 +1,5 @@
+# Reference: https://docs.jj-vcs.dev/latest/config/
+
 [ui]
 color = "auto"
 conflict-marker-style = "git"
@@ -56,8 +58,6 @@ bagp      = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj bookma
 begin     = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ && jj desc", ""]
 bl        = ["blame"]
 blame     = ["file", "annotate"]
-# a pull-like word; But I wonder if we should make it push-like
-bump      = ["util", "exec", "--", "bash", "-c", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mutable()" -d "heads(::${2:-@} ~ empty())"', ""]
 bs        = ["bookmark", "set"]
 c         = ["commit"]
 ci        = ["commit", "-i"]
@@ -112,6 +112,14 @@ wd        = ["workspace", "forget"]
 wf        = ["workspace", "forget"]
 wa        = ["workspace", "add"]
 wu        = ["workspace", "update-stale"]
+
+# a pull-like word; But I wonder if we should make it push-like
+[aliases.bump]
+definition = ["util", "exec", "--", "bash", "-c", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mutable()" -d "heads(::${2:-@} ~ empty())"', ""]
+doc = """
+Rebases the descendants of the first argument onto the second argument.
+Example: `jj bump children-of-source destination`
+"""
 
 [merge-tools.ediff]
 program    = 'sh'
