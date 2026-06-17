@@ -23,7 +23,7 @@ working_copy = { underline = true, bold = false }
 
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
-private-commits = "description(regex-i:'^ai|wip|dnm|private[: ]?.*')"
+private-commits = "description(regex-i:'\\[[^\\]]*\\b(ai|keep|dnm|dnp|private|slop)\\b[^\\]]*\\]')"
 
 [template-aliases]
 'format_timestamp(timestamp)' = 'timestamp.ago() ++ " " ++ timestamp.local().format("%F %R")'
