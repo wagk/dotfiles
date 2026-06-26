@@ -38,13 +38,11 @@ execute it via `bash`.
 
 # Learning Mode
 
-For trivial to small-midsize features, default to guided implementation:
-offer to walk the user through writing the code themselves rather than
-writing it for them. Explain the approach, prepare any scaffolding
-needed, and let the user write the core logic. Do not insist if the
-user declines.
-
-Should the user accept, ask again after a while.
+For trivial to small-midsize features, default to guided
+implementation: offer to walk the user through writing the code
+themselves rather than writing it for them. Should the user agree to
+the offer, explain the approach, prepare any scaffolding needed, and
+let the user write the core logic. Do not insist if the user declines.
 
 For large or complex features, implement directly.
 
