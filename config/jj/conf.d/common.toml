@@ -116,15 +116,14 @@ sqi       = ["squash", "-i"]
 ss        = ["show"]
 stub      = ["begin"]
 unlock    = ["bash", "rm -f .git/index.lock"]
+unwip     = ["desctag", "del", "[WIP]"]
 w         = ["workspace"]
 wa        = ["workspace", "add"]
 wd        = ["workspace", "forget"]
 wf        = ["workspace", "forget"]
+wip       = ["desctag", "add", "[WIP]"]
 wl        = ["workspace", "list"]
 wu        = ["workspace", "update-stale"]
-
-wip       = ["bash", 'r="${1:-@}"; d=$(jj log --no-graph -r "$r" -T description); case "$d" in "[WIP] "*|"[WIP]") ;; *) printf "[WIP] %s\n" "$d" | jj describe -r "$r" --stdin ;; esac']
-unwip     = ["bash", 'r="${1:-@}"; d=$(jj log --no-graph -r "$r" -T description); case "$d" in "[WIP] "*) printf "%s\n" "${d#\[WIP\] }" | jj describe -r "$r" --stdin ;; "[WIP]") jj describe -r "$r" -m "" ;; esac']
 
 # a pull-like word; But I wonder if we should make it push-like
 [aliases.bump]
@@ -132,6 +131,63 @@ definition = ["bash", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mut
 doc = """
 Rebases the descendants of the first argument onto the second argument.
 Example: `jj bump children-of-source destination`
+"""
+
+# Add or remove a bracket tag in a description's leading tag set. The
+# leading `[...] ` tokens are treated as an unordered set: parse them
+# into an array, add/remove the requested tag, re-join. `wip`/`unwip`
+# bind the op and tag; call directly for other tags, e.g.
+# `jj desctag add "[DNM]"`.
+[aliases.desctag]
+definition = ["bash", '''
+op="$1"; t="$2"; r="${3:-@}"
+d=$(jj log --no-graph -r "$r" -T description)
+
+# Peel the leading `[...] ` tokens off the header into an array.
+tags=(); rem="$d"
+while true; do
+  case "$rem" in
+    "["*"] "*) tags+=("${rem%%] *}]"); rem="${rem#*] }" ;;
+    "["*"]")   tags+=("$rem"); rem=""; break ;;
+    *)         break ;;
+  esac
+done
+
+# Rebuild the set, adding at the front or dropping $t; either is a no-op
+# when it would not change membership.
+new=(); found=0
+for x in "${tags[@]}"; do
+  if [ "$x" = "$t" ]; then found=1; [ "$op" = del ] && continue; fi
+  new+=("$x")
+done
+if [ "$op" = add ]; then
+  [ "$found" = 1 ] && exit 0
+  new=("$t" "${new[@]}")
+else
+  [ "$found" = 0 ] && exit 0
+fi
+
+# Re-join tags with the untouched body; -m "" is the only way to store
+# an empty description (a piped blank line is kept as non-empty).
+nh=""
+for x in "${new[@]}"; do nh="$nh$x "; done
+nh="$nh$rem"; nh="${nh%" "}"
+if [ -z "$nh" ]; then
+  jj describe -r "$r" -m ""
+else
+  printf "%s\n" "$nh" | jj describe -r "$r" --stdin
+fi
+''']
+doc = """
+Add or remove a bracket tag in a description's leading tag set.
+Usage: `jj desctag <add|del> <TAG> [REVSET]`  (REVSET defaults to @)
+
+The leading `[...] ` tokens are an unordered set:
+  - `add` no-ops if TAG is already present (anywhere), else inserts it
+    at the front; existing tags keep their order.
+  - `del` removes TAG regardless of position, no-op if absent.
+  - a `del` that empties the description yields an exactly-empty one
+    (`describe -m ""`, since a piped empty line is stored as non-empty).
 """
 
 # Meta-alias factoring out the shared `util exec -- bash -c` prefix.
