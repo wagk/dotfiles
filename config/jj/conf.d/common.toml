@@ -12,6 +12,10 @@ log-word-wrap = true
 # diff-editor = "ediff"
 pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
 
+# merge-editor = "mergiraf"
+# # difftastic
+# diff-formatter = ["difft", "--color=always", "$left", "$right"]
+
 [colors]
 prefix = "bright red"
 rest = "bright cyan"
