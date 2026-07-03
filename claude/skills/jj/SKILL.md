@@ -11,6 +11,10 @@ Jujutsu (jj) is a version control system (VCS) with a Git-compatible backend. It
 
 Run `jj help` for command list. Run `jj help -k <keyword>` for topics: `tutorial`, `glossary`, `revsets`, `templates`, `filesets`, `config`, `bookmarks`.
 
+## Commands Requiring User Approval
+
+`jj run` executes an arbitrary command across revisions and rewrites history in bulk. Claude must obtain **explicit user approval** before using it. It is not unconditionally forbidden (unlike `jj git push`), but Claude may not initiate it without the user's go-ahead.
+
 ## Remote Modification: FORBIDDEN
 
 **Claude must NEVER push to remotes.** `jj git push` in any form is explicitly denied. This includes:
@@ -74,6 +78,8 @@ jj bookmark list         # List bookmarks (alias: jj b l)
 jj git fetch             # Fetch from remote
 jj git clone URL         # Clone Git repo
 # NOTE: jj git push is FORBIDDEN for Claude -- user only
+
+jj run CMD -r REVSET     # Run CMD across revisions, rewriting each -- REQUIRES USER APPROVAL (v0.43+)
 
 jj undo                  # Undo last operation
 jj op log                # Show operation history

@@ -64,6 +64,8 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git reset --hard HEAD~1`   | `jj abandon @`                              | Drops current commit                                    |
 | `git reset --hard COMMIT`   | `jj edit REV` then `jj abandon` descendants | Or use `jj op restore`                                  |
 | `git commit --fixup COMMIT` | `jj absorb`                                 | Auto-distributes hunks to correct ancestors             |
+| `git rebase --exec CMD`     | `jj run CMD -r REVSET`                      | Runs CMD per revision, rewrites each; requires user approval (v0.43+) |
+| `git filter-branch ...`     | `jj run SCRIPT -r REVSET`                   | Bulk scripted rewrites; use `-j N` for parallelism; requires user approval (v0.43+) |
 
 ### Merging
 

@@ -27,6 +27,8 @@ jj st                     # Full status
 jj st PATH                # Status for specific path
 ```
 
+When `@` is a merge commit, all parents are listed and the diff summary is rendered against the auto-merged parents (v0.42+).
+
 #### `jj log`
 
 Show revision history as a graph. Output format depends on user's `templates.log` config; default revset depends on `revsets.log` config.
@@ -68,12 +70,14 @@ jj diff PATH                   # Specific file(s)
 
 #### `jj show`
 
-Show commit description and changes.
+Show commit description and changes. Accepts multiple revisions; outputs them sequentially (like `git show`) (v0.42+).
 
 ```sh
 jj show                   # Show @ (working-copy commit)
 jj show REV               # Show specific revision
+jj show REV1 REV2         # Show multiple revisions sequentially (v0.42+)
 jj show REV --no-patch    # Description only, no diff
+jj show REV --reversed    # Show diff reversed (v0.42+)
 jj show -T TEMPLATE       # Custom template
 ```
 
@@ -308,6 +312,30 @@ jj fix -r REV1::REV2          # Fix range
 jj fix --all-lines            # Force whole-file (when line-range-arg is set, v0.41+)
 ```
 
+#### `jj run` (v0.43+)
+
+Run a command across a set of revisions. Each revision is checked out in an isolated working copy; the command runs; the revision is amended with the result. Descendants are rebased by default (unless `--restore-descendants` is given).
+
+**Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude must obtain explicit user approval before running it (unlike `jj git push` which is unconditionally forbidden, this command requires confirmation first).
+
+Environment variables set in each invocation: `JJ_CHANGE_ID`, `JJ_COMMIT_ID`, `JJ_WORKSPACE_ROOT`.
+
+Use `--` to separate `jj run` flags from command args that start with `-`.
+
+```sh
+jj run 'cargo fmt' -r 'mine() & mutable()'       # Format across own commits
+jj run -j 4 -- pre-commit run .github/pre-commit.yaml  # Parallel, with --
+jj run 'make test' -r REVSET --restore-descendants     # Keep descendants' content
+jj run 'sed -i ...' -r 'description("refactor")'       # Scripted rewrite
+```
+
+Options:
+- `-r/--revision REVSETS` — revisions to run against
+- `-j/--jobs N` — parallelism (default 1; overrides `run.jobs` config)
+- `--root` — run from working-copy root instead of cwd subdirectory
+- `--clean` — delete each working copy before running (no cached artifacts)
+- `--restore-descendants` — preserve descendants' content when rebasing
+
 #### `jj metaedit`
 
 Modify commit metadata without changing content. Accepts revsets as positional args (default: `@`).
@@ -456,6 +484,7 @@ jj op diff --from OP1 --to OP2  # Compare two operations
 jj op restore OP_ID           # Restore repo to state at operation
 jj op revert OP_ID            # Create operation that reverses a specific operation
 jj op abandon ..OP_ID         # Discard old operation history
+jj op integrate OP_ID         # Make an operation part of the op log (v0.43+; pairs with --no-integrate-operation)
 ```
 
 ### File Operations
@@ -572,8 +601,11 @@ pager = "less -FRX"
 
 [git]
 push = "origin"                # Default push remote
-auto-local-bookmark = false    # Don't auto-create local bookmarks on push
 private-commits = "none()"    # Commits not allowed to push (default: none())
+
+# git.auto-local-bookmark was removed in v0.42. Use per-remote tracking config instead:
+[remotes.origin]
+auto-track-bookmarks = "glob:*"  # Track all bookmarks from 'origin' automatically
 
 [revset-aliases]
 'trunk()' = 'main@origin'     # Override trunk detection
