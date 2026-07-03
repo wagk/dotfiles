@@ -54,8 +54,8 @@ bookmark-advance-to = 'heads(::@ & ~empty() & ~description(exact:""))'
 [aliases]
 ab        = ["abandon"]
 ar        = ["arrange"]
-bagp      = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj bookmark advance && jj git push", ""]
-begin     = ["util", "exec", "--", "bash", "-c", "set -euo pipefail && jj new $@ && jj desc", ""]
+bagp      = ["bash", "set -euo pipefail && jj bookmark advance && jj git push"]
+begin     = ["bash", "set -euo pipefail && jj new $@ && jj desc"]
 bl        = ["blame"]
 blame     = ["file", "annotate"]
 bs        = ["bookmark", "set"]
@@ -78,9 +78,9 @@ eidt      = ["edit"]
 ev        = ["evolog", "--reversed", "-n", "20"]
 f         = ["rl"]
 fi        = ["file"]
-rc        = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log --reversed -r "description(regex:\"$1\")"', ""]
-rr        = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log --reversed -r "diff_lines(regex:\"$1\")"', ""]
-rl        = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log --reversed -r "description(regex:\"$1\") | diff_lines(regex:\"$1\")"', ""]
+rc        = ["bash", 'set -eo pipefail && jj log --reversed -r "description(regex:\"$1\")"']
+rr        = ["bash", 'set -eo pipefail && jj log --reversed -r "diff_lines(regex:\"$1\")"']
+rl        = ["bash", 'set -eo pipefail && jj log --reversed -r "description(regex:\"$1\") | diff_lines(regex:\"$1\")"']
 r         = ["run"]
 ru        = ["run"]
 g         = ["git"]
@@ -91,8 +91,8 @@ gpn       = ["git", "push", "--named"]
 pg        = ["gp"]
 pr        = ["prev"]
 hs        = ["show"]
-l         = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log -n 20 --reversed -r "${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}"', ""]
-ll        = ["util", "exec", "--", "bash", "-c", 'set -eo pipefail && jj log -n 20 --reversed -r "${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}" --stat', ""]
+l         = ["bash", 'set -eo pipefail && jj log -n 20 --reversed -r "${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}"']
+ll        = ["bash", 'set -eo pipefail && jj log -n 20 --reversed -r "${1:-present(@) | ancestors(immutable_heads().., 2) | trunk()}" --stat']
 n         = ["new"]
 nd        = ["begin"]
 ne        = ["next", "--edit"]
@@ -108,7 +108,7 @@ sp        = ["split"]
 spilt     = ["split"]
 sq        = ["squash"]
 stub      = ["begin"]
-unlock    = ["util", "exec", "--", "bash", "-c", "rm -f .git/index.lock", ""]
+unlock    = ["bash", "rm -f .git/index.lock"]
 o         = ["op"]
 ol        = ["op", "log", "--reversed", "-n", "20"]
 w         = ["workspace"]
@@ -120,10 +120,45 @@ wu        = ["workspace", "update-stale"]
 
 # a pull-like word; But I wonder if we should make it push-like
 [aliases.bump]
-definition = ["util", "exec", "--", "bash", "-c", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mutable()" -d "heads(::${2:-@} ~ empty())"', ""]
+definition = ["bash", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mutable()" -d "heads(::${2:-@} ~ empty())"']
 doc = """
 Rebases the descendants of the first argument onto the second argument.
 Example: `jj bump children-of-source destination`
+"""
+
+# Meta-alias factoring out the shared `util exec -- bash -c` prefix.
+# Callers write `["bash", "<script>"]` and their args arrive as $1, $2, ...
+[aliases.bash]
+definition = ["util", "exec", "--", "bash", "-c", 's=$1; shift; exec bash -c "$s" bash "$@"', "bash"]
+doc = """
+Run a bash script, factoring out the `util exec -- bash -c` boilerplate
+shared by many aliases here. Callers write `["bash", "<script>"]` (no
+trailing placeholder) and any user arguments arrive as $1, $2, ...
+
+How it works:
+  jj passes an alias's fixed tokens FIRST, then appends the user's args.
+  So `jj rc PAT` (where rc = ["bash", "<script>"]) expands to:
+
+    util exec -- bash -c '<wrapper>' bash <script> PAT
+                          ^^^^^^^^^^^ ^^^^ ^^^^^^^^ ^^^
+                          -c body     $0   $1       $2
+
+  The outer bash runs the fixed <wrapper> below. Inside it:
+    s=$1            # $1 is the caller's <script> ("<script>")
+    shift           # drop it, so $@ becomes just the user args (PAT ...)
+    exec bash -c "$s" bash "$@"
+                  ^^^^ ^^^^ ^^^^
+                  |    |    forwarded user args -> inner $1, $2, ...
+                  |    inner $0 (a throwaway "bash" name)
+                  the caller's script, now run with correct positionals
+
+  `exec` replaces the outer shell (no extra lingering process). The net
+  effect: the caller's script sees the user's args as $1.. exactly as if
+  the old `["util","exec","--","bash","-c","<script>",""]` form were used,
+  but the "" $0-placeholder now lives here once instead of in every alias.
+
+Trade-off: two `bash -c` parses per call (wrapper + exec) instead of one.
+Negligible for interactive commands.
 """
 
 [merge-tools.ediff]
