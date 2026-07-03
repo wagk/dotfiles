@@ -123,6 +123,9 @@ wf        = ["workspace", "forget"]
 wl        = ["workspace", "list"]
 wu        = ["workspace", "update-stale"]
 
+wip       = ["bash", 'r="${1:-@}"; d=$(jj log --no-graph -r "$r" -T description); case "$d" in "[WIP] "*|"[WIP]") ;; *) printf "[WIP] %s\n" "$d" | jj describe -r "$r" --stdin ;; esac']
+unwip     = ["bash", 'r="${1:-@}"; d=$(jj log --no-graph -r "$r" -T description); case "$d" in "[WIP] "*) printf "%s\n" "${d#\[WIP\] }" | jj describe -r "$r" --stdin ;; "[WIP]") jj describe -r "$r" -m "" ;; esac']
+
 # a pull-like word; But I wonder if we should make it push-like
 [aliases.bump]
 definition = ["bash", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mutable()" -d "heads(::${2:-@} ~ empty())"']
