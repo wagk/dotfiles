@@ -41,7 +41,11 @@ draft_commit_description = '''
 concat(
   coalesce(description, default_commit_description, "\n\n"),
   surround(
-    "\nJJ: This commit contains the following changes:\n", "",
+    "\nJJ: Parent: \"", "\"\nJJ: \n",
+    parents.map(|p| p.description().first_line()).join(", "),
+  ),
+  surround(
+    "JJ: This commit contains the following changes:\n", "",
     indent("JJ:     ", diff.summary()),
   ),
   "JJ:\n",
