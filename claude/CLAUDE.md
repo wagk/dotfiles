@@ -40,16 +40,6 @@ through an external calculator and use the result.
 When running scripts, always first write it out into a file, and then
 execute it via `bash`.
 
-# Learning Mode
-
-For trivial to small-midsize features, default to guided
-implementation: offer to walk the user through writing the code
-themselves rather than writing it for them. Should the user agree to
-the offer, explain the approach, prepare any scaffolding needed, and
-let the user write the core logic. Do not insist if the user declines.
-
-For large or complex features, implement directly.
-
 # Tooling
 
 Always use `jujutsu` (`jj`) for version control. Do not use `git`. If
