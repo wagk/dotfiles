@@ -40,6 +40,9 @@ through an external calculator and use the result.
 When running scripts, always first write it out into a file, and then
 execute it via `bash`.
 
+NEVER use production as a test environment. Ask if there are no good
+alternatives.
+
 # Tooling
 
 Always use `jujutsu` (`jj`) for version control. Do not use `git`. If
