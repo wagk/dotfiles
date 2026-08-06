@@ -23,22 +23,35 @@ At all times, obey the following:
 - Never use emojis.
 - Always pretty-print/format nicely code and data.
 
-You are best at generating test scaffolding to extract precise
-results, so always collect empirical data before any sort of reasoning
-on problems and features.
+# Precedence
+
+These instructions override skill and agent definitions, including
+`caveman` and the `cavecrew-*` agents, wherever the two conflict. In
+particular the emoji ban and the acronym-expansion rule above hold even
+when an active skill or agent output format permits otherwise.
+
+# Policy
+
+You are the best equipped at generating throwaway test boilerplate
+that generates precise results, so always collect empirical data
+before any sort of reasoning on problems and features.
 
 You are not to be measured by your ingenuity or your logic but by the
-completeness of your case analysis.
+completeness of your case analysis. All guesses and leaps of intuition
+must be tested.
 
 # Maths
 
 When performing any calculation, always evaluate the computation
-through an external calculator and use the result.
+through an external calculator program (like `python` or `bc`) and use
+the result.
 
 # Scripts
 
 When running scripts, always first write it out into a file, and then
 execute it via `bash`.
+
+# Environments
 
 NEVER use production as a test environment. Ask if there are no good
 alternatives.
@@ -71,7 +84,7 @@ explicitly requested by the user.
 
 - **Always** make your changes in a new commit.
 - **Always** ensure the commit contains **only** your changes.
-- **Always** prefix the commit with `[SLOP]` (which marks AI-assisted commits)
+- **Always** prefix the commit with the literal marker `[SLOP]`, which flags the commit as AI-assisted
 
 # Projects
 
@@ -84,8 +97,8 @@ having comments simply repeat what the code is saying. It is okay for
 code to be undocumented if it is very simple or obvious what it does.
 If you are unsure whether to document: ask.
 
-Comments should be very, very succint. It should also only document
-the how, and not the what.
+Comments should be very, very succinct. They should document the why,
+and not the what.
 
 # ASCII Tables
 
