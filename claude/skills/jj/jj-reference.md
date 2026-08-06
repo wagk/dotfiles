@@ -34,7 +34,7 @@ When `@` is a merge commit, all parents are listed and the diff summary is rende
 Show revision history as a graph. Output format depends on user's `templates.log` config; default revset depends on `revsets.log` config.
 
 ```sh
-jj log                    # Default: mutable revisions + context
+jj log                    # Default: builtin_log() -- mutable revisions + trunk context
 jj log -r ::              # All commits
 jj log -r ::@             # Ancestors of working copy
 jj log -r 'trunk()..@'    # Commits between trunk and working copy
@@ -202,7 +202,11 @@ jj absorb                          # Absorb @ into mutable ancestors
 jj absorb PATH                     # Only absorb changes to PATH
 jj absorb -f REV                   # Absorb from a specific revision (default: @)
 jj absorb -t REVSET                # Absorb into specific destinations (default: mutable())
+jj absorb -i                       # Opens diff editor (v0.44+, Claude cannot use)
+jj absorb --tool NAME              # Opens named diff editor (v0.44+, implies -i)
 ```
+
+Since v0.44, `-i`/`--interactive` picks which hunks are considered for absorption -- useful to absorb only part of a commit without splitting it first. Unselected hunks stay in the source.
 
 #### `jj diffedit` (opens editor -- Claude cannot use)
 
@@ -316,7 +320,9 @@ jj fix --all-lines            # Force whole-file (when line-range-arg is set, v0
 
 Run a command across a set of revisions. Each revision is checked out in an isolated working copy; the command runs; the revision is amended with the result. Descendants are rebased by default (unless `--restore-descendants` is given).
 
-**Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude must obtain explicit user approval before running it (unlike `jj git push` which is unconditionally forbidden, this command requires confirmation first).
+**Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude must obtain explicit user approval before running it (unlike `jj git push` which is unconditionally forbidden, this command requires confirmation first). This applies to `--ignore-changes` too -- it does not rewrite commits, but it still runs an arbitrary command.
+
+Since v0.44, revisions are processed oldest to newest, and each revision starts only after the previous one has started (guaranteed even with `-j` above 1).
 
 Environment variables set in each invocation: `JJ_CHANGE_ID`, `JJ_COMMIT_ID`, `JJ_WORKSPACE_ROOT`.
 
@@ -326,6 +332,7 @@ Use `--` to separate `jj run` flags from command args that start with `-`.
 jj run 'cargo fmt' -r 'mine() & mutable()'       # Format across own commits
 jj run -j 4 -- pre-commit run .github/pre-commit.yaml  # Parallel, with --
 jj run 'make test' -r REVSET --restore-descendants     # Keep descendants' content
+jj run 'make test' -r REVSET --ignore-changes          # Read-only check (v0.44+)
 jj run 'sed -i ...' -r 'description("refactor")'       # Scripted rewrite
 ```
 
@@ -335,6 +342,9 @@ Options:
 - `--root` — run from working-copy root instead of cwd subdirectory
 - `--clean` — delete each working copy before running (no cached artifacts)
 - `--restore-descendants` — preserve descendants' content when rebasing
+- `--passthrough` — connect stdout/stderr to the terminal instead of capturing (v0.44+; forces one job)
+- `--ignore-changes` — discard working-copy changes, rewriting nothing (v0.44+). The read-only form for tests/linters; the only form that allows immutable commits without `--ignore-immutable`
+- `--ignore-errors` — keep going after a nonzero exit; failed revisions are skipped, successful ones still applied atomically (v0.44+)
 
 #### `jj metaedit`
 
@@ -388,7 +398,11 @@ Bookmark indicators in `jj log`:
 jj git clone URL                    # Clone (colocated by default)
 jj git clone URL DIR                # Clone into specific directory
 jj git clone --no-colocate URL      # Non-colocated (Git data inside .jj/)
+jj git clone -t 'v*' URL            # Fetch only matching tags (v0.44+)
+jj git clone --object-hash sha256 URL  # SHA-256 Git repo (v0.44+; default sha1)
 ```
+
+`--fetch-tags=all|none|included` was removed in v0.44. Use `-t/--tag PATTERN` instead.
 
 #### `jj git init`
 
@@ -397,35 +411,45 @@ jj git init                         # Init new repo (colocated by default)
 jj git init --colocate              # Explicitly colocated (same as default)
 jj git init --no-colocate           # Non-colocated (Git data inside .jj/)
 jj git init --git-repo PATH         # Wrap existing Git repo
+jj git init --object-hash sha256    # SHA-256 Git repo (v0.44+; default sha1)
 ```
+
+The object hash cannot be changed after init, and not all forges support SHA-256. The default comes from `git.object-hash`.
 
 #### `jj git fetch`
 
 ```sh
-jj git fetch                        # Fetch from default remote
+jj git fetch                        # Fetch from default remote (bookmarks and tags)
 jj git fetch --remote REMOTE        # Fetch from specific remote
 jj git fetch --all-remotes          # Fetch from all remotes
 jj git fetch -b 'main'              # Fetch only specific branch
-jj git fetch --tracked              # Fetch only tracked bookmarks
+jj git fetch -t 'v*'                # Fetch only matching tags (v0.44+)
+jj git fetch --tracked              # Fetch only tracked bookmarks and tags
 ```
+
+Since v0.44, tags are fetched like bookmarks: as `<name>@<remote>`, automatically tracked by a local tag of the same name. The first fetch in an existing repo re-fetches every tag to initialize tracking state. Git's `tagOpt` is ignored -- opt out with `remotes.<name>.fetch-tags = '~*'`.
 
 #### `jj git push` (FORBIDDEN for Claude -- user only)
 
 ```sh
-jj git push                          # Push tracking bookmarks in remote_bookmarks()..@
+jj git push                          # Push tracking bookmarks/tags in remote_bookmarks()..@
 jj git push -b NAME                   # Push specific bookmark
+jj git push -t 'v*'                   # Push specific tag(s) (v0.44+)
 jj git push -c @                      # Push current change (auto-creates bookmark)
 jj git push --named feat=@            # Push @ under bookmark name "feat"
-jj git push -r REVSET                 # Push bookmarks pointing to these commits
-jj git push --all                     # Push all bookmarks (including new)
-jj git push --tracked                 # Push all tracked bookmarks
-jj git push --deleted                 # Push bookmark deletions
+jj git push -r REVSET                 # Push bookmarks/tags pointing to these commits
+jj git push --all                     # Push all bookmarks AND tags (including new)
+jj git push --tracked                 # Push all tracked bookmarks and tags
+jj git push --deleted                 # Push bookmark/tag deletions
 jj git push --dry-run                 # Preview what would be pushed
 jj git push --allow-empty-description # Allow pushing commits with empty descriptions
 jj git push --allow-private           # Allow pushing private commits (see git.private-commits)
+jj git push --allow-conflicts         # Allow pushing commits containing conflicts (v0.44+)
 ```
 
 Push safety: jj always verifies the remote matches its last-known state (like `git push --force-with-lease`).
+
+Since v0.44, tags are pushed alongside bookmarks: tracked tags push by default, and `--all`/`--tracked`/`--deleted` cover both. Only tracked tags can be deleted on the remote.
 
 Since v0.41, `jj git push --all`/`--tracked`/`-r REVSETS` no longer aborts when a bookmark is private or points to a conflicted commit -- ineligible bookmarks are silently skipped. Inspect output to confirm what was actually pushed.
 
@@ -436,6 +460,17 @@ jj git remote add NAME URL
 jj git remote remove NAME
 jj git remote rename OLD NEW
 jj git remote list
+```
+
+#### `jj git import` / `jj git export`
+
+Sync jj's view with the underlying Git repo. Since v0.44 both are disabled by default in colocated workspaces (where the sync happens automatically anyway) because they carried a race condition; they print `No import/export needed in colocated workspaces.` and exit 0.
+
+```sh
+jj git import                             # Import Git changes (non-colocated repos)
+jj git export                             # Export jj changes to Git refs
+jj git import --ignore-working-copy       # Force import past the colocated no-op
+jj git export --ignore-working-copy       # Force export past the colocated no-op
 ```
 
 ### Conflict Resolution
@@ -498,6 +533,8 @@ jj file show PATH             # Show file content
 jj file show PATH -r REV      # Show file at specific revision
 jj file annotate PATH         # Blame/annotate (like git blame), supports -T TEMPLATE
 jj file search -p PATTERN     # Search file contents (regex by default since v0.41)
+jj file search -p PATTERN --name-only  # Only paths of matching files (v0.44+)
+jj file search -p PATTERN -n  # Prefix each match with its line number (v0.44+)
 jj file search -p 'glob:*foo*'   # Use glob via kind:pattern syntax (v0.41+)
 jj file search -p 'substring:foo' # Substring match via kind:pattern syntax (v0.41+)
 jj file track PATH            # Start tracking a file
@@ -505,6 +542,8 @@ jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
 jj file chmod n PATH          # Remove executable bit
 ```
+
+Since v0.44, `jj file search` prints every matched line prefixed by its path (it previously printed only the paths of matching files). Use `--name-only` for the old behavior.
 
 ### Workspaces
 
@@ -518,7 +557,7 @@ jj workspace add PATH --name NAME      # Create with explicit name (default: dir
 jj workspace add PATH -r REV           # Create with working copy on top of REV
 jj workspace add PATH -r REV1 -r REV2  # Create with merge working copy
 jj workspace add PATH --sparse-patterns=empty  # Create with empty sparse checkout
-jj workspace list                      # List all workspaces
+jj workspace list                      # List all workspaces (shows roots since v0.44)
 jj workspace rename NEW_NAME           # Rename current workspace
 jj workspace forget [NAME]             # Stop tracking workspace (doesn't delete files)
 jj workspace root                      # Show workspace root (also: jj root)
@@ -533,15 +572,29 @@ Key behaviors:
 - `jj workspace forget` only removes tracking -- delete the directory yourself
 - Each workspace inherits sparse patterns from the creating workspace by default (override with `--sparse-patterns`)
 - The `working_copies()` revset matches all workspace working-copy commits
+- Since v0.44, `jj workspace list` prints each workspace's root path; customize with `-T` or `templates.workspace_list`. The root is optional (`Option<FsPath>`) -- workspaces created before jj 0.38.0 recorded none, and a recorded path goes stale if the directory moves
 
 ### Tags
 
+Tags mirror bookmarks since v0.44: they are fetched as `<name>@<remote>`, tracked or untracked individually, and tracked tags are pushed by default.
+
 ```sh
-jj tag list                   # List tags
-jj tag set NAME               # Create/update tag at @
+jj tag list                   # List tags (alias: jj tag l)
+jj tag list -a                # Include all tracked and untracked remote tags (v0.44+)
+jj tag list --remote REMOTE   # Remote tags from a specific remote (v0.44+)
+jj tag list -t                # Tracked remote tags only (v0.44+)
+jj tag list -c                # Conflicted tags only (v0.44+)
+jj tag list -r REVSET         # Tags whose local targets are in REVSET
+jj tag set NAME               # Create/update tag at @ (alias: jj tag s)
 jj tag set NAME -r REV        # Create/update tag at REV
-jj tag delete NAME            # Delete tag
+jj tag set NAME --allow-move  # Permit moving an existing tag
+jj tag delete NAME            # Delete tag (alias: jj tag d)
+jj tag track NAME@REMOTE      # Start tracking a remote tag (v0.44+)
+jj tag untrack NAME@REMOTE    # Stop tracking a remote tag (v0.44+)
+jj tag track 'v*' --remote origin   # Track by pattern on a remote (v0.44+)
 ```
+
+Fetched tags are tracked by default, so `jj tag track` is mainly for tags that were untracked explicitly. An untracked remote tag is only a pointer to the last fetch -- it is not imported as a local tag.
 
 ### Sparse Checkouts
 
@@ -602,14 +655,21 @@ pager = "less -FRX"
 [git]
 push = "origin"                # Default push remote
 private-commits = "none()"    # Commits not allowed to push (default: none())
+object-hash = "sha1"           # Hash for newly initialized Git repos (v0.44+; or "sha256")
+
+[diff.stat]
+max-bar-width = 10             # Cap the ++-- bar width in --stat output (v0.44+)
 
 # git.auto-local-bookmark was removed in v0.42. Use per-remote tracking config instead:
 [remotes.origin]
 auto-track-bookmarks = "glob:*"  # Track all bookmarks from 'origin' automatically
+fetch-tags = "v*"                # Tags to fetch by default (v0.44+; '~*' disables)
 
 [revset-aliases]
 'trunk()' = 'main@origin'     # Override trunk detection
 ```
+
+Note: the published `config-schema.json` calls the diff-stat key `diff.stat.context`, but the implementation reads `diff.stat.max-bar-width`. Use `max-bar-width`.
 
 #### Template Customization
 
@@ -626,9 +686,28 @@ file_annotate = '<template string>'        # jj file annotate output per line
 git_push_bookmark = '<template string>'    # Auto bookmark name for jj git push -c
 revert_description = '<template string>'   # Description for jj revert commits
 duplicate_description = '<template string>' # Description for jj duplicate commits
+workspace_list = '<template string>'       # jj workspace list output (v0.44+)
 ```
 
 The template language uses keywords like `change_id`, `commit_id`, `description`, `author`, `bookmarks`, `tags`, `working_copies`, `empty`, `conflict`, `timestamp`, etc. Methods can be chained: `change_id.shortest(8)`, `description.first_line()`, `author.name()`.
+
+v0.44 template additions:
+- `try(expr, fallback...)` returns the first expression that evaluates without a runtime error. Parse and type errors still propagate.
+- `FsPath` is a new type with `.absolute()` and `.relative()`. `RepoPath.absolute()` returns `FsPath` (was `String`), and `WorkspaceRef.root()` plus `jj config list`'s `path` keyword return `Option<FsPath>`.
+- `diff.stat()` takes an optional second argument `max_bar_width` limiting the `++--` bar.
+
+An `Option` unwraps implicitly when a method is called on it, so `self.root().relative()` reads fine when a root exists. When it is absent the template does not abort -- it renders `<Error: No FsPath available>` inline for that row. Guard with `if()` or `try()` to substitute your own placeholder:
+
+```sh
+# Bookmark name, falling back to the change ID
+jj log -T 'try(bookmarks.first().name(), change_id.shortest(8)) ++ "\n"'
+
+# Workspace roots -- root() is optional, so supply a placeholder
+jj workspace list -T 'self.name() ++ " " ++ if(self.root(), self.root().relative(), "<none>") ++ "\n"'
+
+# Same idea via try(), useful where the value is usually absent
+jj config list -T 'name ++ "=" ++ try(path.relative(), "<none>") ++ "\n"'
+```
 
 Example custom log template:
 ```toml
@@ -645,7 +724,9 @@ separate(" ",
 Other output-affecting config:
 ```toml
 [revsets]
-log = "@ | ancestors(immutable_heads().., 2) | trunk()"  # Default revset for jj log
+# Default for jj log since v0.44. Build on it rather than copying its
+# expansion -- e.g. log = "builtin_log() | mine()"
+log = "builtin_log()"
 
 [revset-aliases]
 'trunk()' = 'main@origin'            # What trunk() resolves to
@@ -735,11 +816,13 @@ Symbol resolution priority: tag name > bookmark name > Git ref > commit/change I
 | `ancestors(x, [depth])`                  | Ancestors (= `::x`) with optional depth limit   |
 | `descendants(x, [depth])`                | Descendants (= `x::`) with optional depth limit |
 | `connected(x)`                           | `x::x` -- all commits connecting members of x   |
-| `reachable(srcs, domain)`                | Commits reachable from srcs within domain       |
+| `reachable(srcs, domain)`                | Commits reachable from srcs via a path entirely inside domain |
 | `heads(x)`                               | Commits in x with no descendants in x           |
 | `roots(x)`                               | Commits in x with no ancestors in x             |
 | `latest(x, [count])`                     | Latest count commits by timestamp               |
 | `fork_point(x)`                          | Common ancestor(s) of all in x                  |
+| `merge_point(x)`                         | Common descendant(s) of all in x (v0.44+)       |
+| `builtin_log()`                          | The built-in default `jj log` revset (v0.44+)   |
 | `bookmarks([pattern])`                   | Local bookmark targets                          |
 | `remote_bookmarks([name], [remote=pat])` | Remote bookmark targets                         |
 | `tracked_remote_bookmarks(...)`          | Tracked remote bookmarks                        |
@@ -827,3 +910,5 @@ jj split '~tests'                        # Split: tests go to second commit
 | `--no-pager`                       | Disable pager                       |
 | `--config KEY=VAL`                 | Override config (repeatable)        |
 | `--config-file PATH`               | Additional config file (repeatable) |
+
+Since v0.44, repeating a single-value argument is no longer an error -- the last occurrence wins. `jj log -n 5 -n 10` shows 10, so an argument baked into an alias or wrapper can be overridden on the command line. Genuinely repeatable arguments (`--config`, `jj log -r`) still collect every value.

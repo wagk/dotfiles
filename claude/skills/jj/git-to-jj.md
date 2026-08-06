@@ -65,6 +65,7 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git reset --hard COMMIT`   | `jj edit REV` then `jj abandon` descendants | Or use `jj op restore`                                  |
 | `git commit --fixup COMMIT` | `jj absorb`                                 | Auto-distributes hunks to correct ancestors             |
 | `git rebase --exec CMD`     | `jj run CMD -r REVSET`                      | Runs CMD per revision, rewrites each; requires user approval (v0.43+) |
+| `git rebase --exec CMD` (test only) | `jj run CMD -r REVSET --ignore-changes` | Read-only: runs per revision, rewrites nothing; still requires user approval (v0.44+) |
 | `git filter-branch ...`     | `jj run SCRIPT -r REVSET`                   | Bulk scripted rewrites; use `-j N` for parallelism; requires user approval (v0.43+) |
 
 ### Merging
@@ -80,15 +81,21 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 
 | Git                           | jj                                          | Notes                                      |
 |-------------------------------|---------------------------------------------|--------------------------------------------|
-| `git fetch`                   | `jj git fetch`                              |                                            |
+| `git fetch`                   | `jj git fetch`                              | Fetches tags too since v0.44               |
 | `git fetch REMOTE`            | `jj git fetch --remote REMOTE`              |                                            |
+| `git fetch --tags`            | `jj git fetch`                              | Tags are fetched by default (v0.44+)       |
+| `git fetch REMOTE 'refs/tags/v*'` | `jj git fetch -t 'v*'`                  | Fetch matching tags only (v0.44+)          |
 | `git pull`                    | `jj git fetch` then `jj rebase -d BOOKMARK` | No single pull command                     |
 | `git push`                    | `jj git push`                               | **User only**                              |
 | `git push -u origin BRANCH`   | `jj git push -b BOOKMARK`                   | **User only**                              |
 | `git push (current change)`   | `jj git push -c @`                          | **User only**                              |
+| `git push --tags`             | `jj git push -t 'PATTERN'`                  | **User only**; tracked tags also go with `--all` (v0.44+) |
 | `git push --force-with-lease` | `jj git push`                               | **User only** (default behavior)           |
 | `git remote add NAME URL`     | `jj git remote add NAME URL`                |                                            |
 | `git remote -v`               | `jj git remote list`                        |                                            |
+| `git config remote.X.tagOpt`  | `remotes.X.fetch-tags = 'PATTERN'`          | `tagOpt` ignored since v0.44; `'~*'` disables tag fetching |
+| *(no equivalent)*             | `jj tag track NAME@REMOTE`                  | Fetched tags are tracked by default (v0.44+) |
+| *(no equivalent)*             | `jj tag untrack NAME@REMOTE`                | Stop tracking a remote tag (v0.44+)        |
 
 ### Worktrees / Workspaces
 
@@ -128,7 +135,9 @@ Key differences from `git worktree`:
 | `git log --all --graph`     | `jj log -r ::`                  | Graph is default     |
 | `git bisect`                | `jj bisect run --range GOOD..BAD CMD` | Uses `--range`  |
 | `git ls-files`              | `jj file list`                  |                      |
-| `git grep PATTERN`          | `jj file search -p PATTERN`     | Regex by default (v0.41+); use `kind:pattern` syntax for glob/substring |
+| `git grep PATTERN`          | `jj file search -p PATTERN`     | Prints matched lines since v0.44; regex by default (v0.41+); `kind:pattern` for glob/substring |
+| `git grep -l PATTERN`       | `jj file search -p PATTERN --name-only` | Paths only (v0.44+)                                     |
+| `git grep -n PATTERN`       | `jj file search -p PATTERN -n`  | With line numbers (v0.44+)                                             |
 
 ## Workflows
 
@@ -260,3 +269,4 @@ When `jj` and `git` share the same repo (default for `jj git clone` and `jj git 
 - `jj` auto-imports Git changes on each command
 - After using `git` commands, run any `jj` command to sync
 - Bookmarks map directly to Git branches
+- Since v0.44, `jj git import`/`export` are no-ops here (the sync is automatic and the explicit commands raced); pass `--ignore-working-copy` to force one

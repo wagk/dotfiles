@@ -75,11 +75,12 @@ jj bookmark set NAME     # Create or update bookmark
 jj bookmark advance      # Advance closest bookmarks to @ (alias: jj b a)
 jj bookmark list         # List bookmarks (alias: jj b l)
 
-jj git fetch             # Fetch from remote
+jj git fetch             # Fetch from remote (fetches tags too since v0.44)
 jj git clone URL         # Clone Git repo
 # NOTE: jj git push is FORBIDDEN for Claude -- user only
 
 jj run CMD -r REVSET     # Run CMD across revisions, rewriting each -- REQUIRES USER APPROVAL (v0.43+)
+jj run CMD -r REVSET --ignore-changes  # Read-only variant, rewrites nothing -- STILL REQUIRES APPROVAL (v0.44+)
 
 jj undo                  # Undo last operation
 jj op log                # Show operation history
@@ -87,7 +88,7 @@ jj op log                # Show operation history
 
 ### Revsets (Revision Selection)
 
-Key revset expressions: `@` (working copy), `@-` (parent), `@--` (grandparent), `x-` (parents), `x+` (children), `::x` (ancestors), `x::` (descendants), `x..y` (range), `x | y` (union), `x & y` (intersection), `~x` (complement), `trunk()`, `mine()`, `bookmarks()`, `mutable()`, `conflicts()`, `empty()`, `description(pat)`, `subject(pat)`, `author(pat)`, `commit_id(prefix)`.
+Key revset expressions: `@` (working copy), `@-` (parent), `@--` (grandparent), `x-` (parents), `x+` (children), `::x` (ancestors), `x::` (descendants), `x..y` (range), `x | y` (union), `x & y` (intersection), `~x` (complement), `trunk()`, `mine()`, `bookmarks()`, `mutable()`, `conflicts()`, `empty()`, `description(pat)`, `subject(pat)`, `author(pat)`, `commit_id(prefix)`, `fork_point(x)`, `merge_point(x)`, `builtin_log()`.
 
 See jj-reference.md for the full revset reference with all functions, operators, and string patterns.
 
@@ -148,3 +149,5 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 | Panicking at conflicts after rebase               | Conflicts are stored in commits. Work continues. Resolve at your pace.                                |
 | Using commit IDs instead of change IDs            | Prefer change IDs (short alpha strings like `kntqzsqt`). They survive rewrites.                       |
 | Using `jj revert -r REV` without placement        | `jj revert` now requires `-o`/`-A`/`-B`. Use `jj revert -r REV -o @` to place on top of `@`.         |
+| Parsing `jj file search` as a filename list       | Since v0.44 it prints matched lines prefixed by path. Pass `--name-only` for paths alone.             |
+| Assuming a repeated flag is an error              | Since v0.44 the last occurrence wins, so `jj log -n 5 -n 10` shows 10 and alias defaults are overridable. |
