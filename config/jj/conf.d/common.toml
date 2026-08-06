@@ -27,7 +27,7 @@ working_copy = { underline = true, bold = false }
 
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
-private-commits = "description(regex-i:'\\[[^\\]]*\\b(ai|keep|dnm|dnp|private|slop)\\b[^\\]]*\\]')"
+private-commits = "subject(regex-i:'\\[[^\\]]*\\b(ai|keep|dnm|dnp|private|slop)\\b[^\\]]*\\]')"
 
 [remotes.origin]
 auto-track-bookmarks = "glob:*"
