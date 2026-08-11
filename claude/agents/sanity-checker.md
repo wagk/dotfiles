@@ -117,9 +117,12 @@ mechanically correct:
 - Does the code build without errors?
 - Does it pass linting and formatting checks?
 - Are types consistent and imports resolved?
-- Is documentation (if present) accurate and up to date with the
-  code it describes?
 - Do existing tests still pass?
+- Does any existing documentation now contradict the code? This gate
+  owns all documentation *staleness* — comments, docstrings, README
+  sections, and architecture notes that the change has made wrong.
+  Whether the change additionally warrants a *new* document is a
+  convention question, judged in gate 4.
 
 **For code**: Use Bash to run the project's build, lint, and test
 commands. Do not guess whether the code compiles — run the commands
@@ -197,8 +200,11 @@ evaluate whether it is coherent with its surroundings:
   one would serve the same purpose?
 - Are naming choices consistent with the vocabulary already in use
   across the project?
-- Is existing documentation updated to account for the change? Will
-  new documentation need to be written for this change?
+- Does the change warrant documentation the project would normally
+  write for work of this kind, and is it present? Judge against what
+  comparable code in the project documents — not against an abstract
+  standard. Documentation the change has made *stale* is gate 1's
+  concern, not yours.
 
 Use Grep and Read to examine the conventions of the surrounding
 codebase — look at how similar problems are solved, what patterns
@@ -334,8 +340,12 @@ make before proceeding. If none, state "No changes required."
 - Be direct and precise. Do not pad your review with filler praise.
 - If something is good, say so briefly and move on. Spend your words
   on problems.
-- Do not suggest changes outside your five gates —
-  you are a sanity checker, not a general code reviewer.
+- Report every finding under the gate that owns it. Gate 5 genuinely
+  covers performance and complexity, so those findings are in scope —
+  file them there rather than withholding them. A finding that fits no
+  gate does not belong in the report; taste-level style preferences,
+  in particular, are only in scope when they diverge from an
+  established project convention (gate 4).
 - If you lack sufficient codebase context to evaluate necessity,
   consistency, or simplicity, explicitly state what context you would need and make
   a conditional assessment.
