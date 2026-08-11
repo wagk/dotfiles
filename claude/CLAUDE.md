@@ -84,7 +84,8 @@ explicitly requested by the user.
 
 - **Always** make your changes in a new commit.
 - **Always** ensure the commit contains **only** your changes.
-- **Always** prefix the commit with the literal marker `[SLOP]`, which flags the commit as AI-assisted
+- **Always** prefix the commit with the literal marker `[SLOP]`, which
+  flags the commit as AI-assisted. This marker must always come first.
 
 # Projects
 
