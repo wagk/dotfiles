@@ -1,5 +1,9 @@
 # jq Patterns, Gotchas, and Best Practices
 
+Everything here applies to `yq`, `xq`, and `tomlq` too -- they share
+the jq filter language. For their format-specific behavior see
+`yq-xq-tomlq.md`.
+
 ## Common Patterns
 
 ```bash
@@ -80,6 +84,43 @@ jq '.name |= gsub("old"; "new")' data.json
 
 # Generate shell-safe output for scripting
 jq -r '.items[] | @sh "process \(.name) \(.id)"' data.json
+```
+
+### YAML, XML, and TOML
+
+```bash
+# Extract a field from a Kubernetes manifest
+yq -r '.metadata.name' pod.yaml
+
+# Filter across a multi-document manifest
+yq -r 'select(.kind == "Deployment") | .metadata.name' k8s.yaml
+
+# Slurp all YAML documents into one array
+yq -s '.' k8s.yaml
+
+# Edit YAML in place, keeping comments (targeted assignment only)
+yq -Y -i '.spec.replicas = 3' deployment.yaml
+
+# Convert between formats
+yq    -c '.' config.yaml  > config.json    # YAML -> JSON
+yq    -y '.' config.json                   # JSON -> YAML
+tomlq -c '.' Cargo.toml   > cargo.json     # TOML -> JSON
+xq    -c '.' data.xml     > data.json      # XML  -> JSON
+
+# Read a crate version from Cargo.toml
+tomlq -r '.package.version' Cargo.toml
+
+# Read project dependencies from pyproject.toml
+tomlq -r '.project.dependencies[]' pyproject.toml
+
+# Extract XML attributes (attributes are prefixed with @)
+xq -r '.root.item[]["@id"]' data.xml
+
+# XML element occurring once is not an array -- force one
+xq -r --xml-force-list item '.root.item[]["@id"]' data.xml
+
+# XML text values are strings; convert before arithmetic
+xq '[.root.item[]["#text"] | tonumber] | add' data.xml
 ```
 
 ## Common Mistakes

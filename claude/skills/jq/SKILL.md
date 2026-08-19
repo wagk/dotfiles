@@ -1,6 +1,6 @@
 ---
 name: jq
-description: Use when processing, querying, or transforming JSON data with jq — including piping CLI tool output (curl, kubectl, aws, gcloud, gh, docker, etc.) through jq, parsing API responses, extracting fields from any JSON-like query interface, or converting between JSON and other formats. TRIGGER when the task involves filtering, reshaping, or extracting data from JSON output regardless of the source.
+description: Use when processing, querying, or transforming JSON, YAML, XML, or TOML data with jq, yq, xq, or tomlq — including piping CLI tool output (curl, kubectl, aws, gcloud, gh, podman, etc.) through jq, parsing API responses, reading Kubernetes manifests or Cargo.toml or pyproject.toml, extracting fields from any JSON-like query interface, or converting between these formats. TRIGGER when the task involves filtering, reshaping, or extracting data from JSON, YAML, XML, or TOML regardless of the source.
 ---
 
 # Using jq
@@ -12,6 +12,29 @@ For recipes, gotchas, and best practices see `references/jq-patterns.md`.
 > **Version note**: This skill was written for jq 1.6. Run `jq --version`
 > to confirm the installed version before relying on builtins from later
 > releases.
+
+## Other Formats: yq, xq, tomlq
+
+`yq` (YAML), `xq` (XML), and `tomlq` (TOML) transcode their input to
+JSON and pipe it through jq, so **the entire filter language below
+applies unchanged**.
+
+| Input | Command  | Round-trip flag |
+|-------|----------|-----------------|
+| JSON  | `jq`     | --              |
+| YAML  | `yq`     | `-y` / `-Y`     |
+| XML   | `xq`     | `-x`            |
+| TOML  | `tomlq`  | `-t` / `-T`     |
+
+Without a round-trip flag all three emit JSON. See
+`references/yq-xq-tomlq.md` for format-specific behavior and gotchas
+(XML has no arrays or numbers, TOML datetimes degrade to strings, YAML
+`yes` is a string, `yq -Y` leaks metadata keys into the filter).
+
+Two unrelated tools are named `yq`. This skill documents the Python one
+(`kislyuk/yq`); confirm with `yq --version`, which must print a `jq`
+version line. The Go implementation (`mikefarah/yq`) uses a different
+filter language.
 
 ## Destructive Operations: FORBIDDEN
 
@@ -34,6 +57,16 @@ Or use `mktemp`:
 
 ```bash
 tmp=$(mktemp) && jq '.key = "value"' file.json > "$tmp" && mv "$tmp" file.json
+```
+
+The same hazard applies to `yq`, `xq`, and `tomlq`. Those three do
+provide a safe in-place flag, which `jq` lacks -- but it takes no
+backup, and it requires an output-format flag:
+
+```bash
+yq    -y -i '.key = "value"' file.yaml
+xq    -x -i '.key = "value"' file.xml
+tomlq -t -i '.key = "value"' file.toml
 ```
 
 ## Core Filters

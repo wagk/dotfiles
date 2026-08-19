@@ -6,7 +6,21 @@
       "Bash(jq * > *.yml)",
       "Bash(jq * > *.toml)",
       "Bash(jq * | sponge *)",
-      "Bash(jq * | tee *)"
+      "Bash(jq * | tee *)",
+      "Bash(yq * > *.json)",
+      "Bash(yq * > *.yaml)",
+      "Bash(yq * > *.yml)",
+      "Bash(yq * > *.toml)",
+      "Bash(yq * | sponge *)",
+      "Bash(yq * | tee *)",
+      "Bash(xq * > *.json)",
+      "Bash(xq * > *.xml)",
+      "Bash(xq * | sponge *)",
+      "Bash(xq * | tee *)",
+      "Bash(tomlq * > *.json)",
+      "Bash(tomlq * > *.toml)",
+      "Bash(tomlq * | sponge *)",
+      "Bash(tomlq * | tee *)"
     ]
   }
 }
