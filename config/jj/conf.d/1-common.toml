@@ -35,6 +35,10 @@ auto-track-bookmarks = "glob:*"
 [template-aliases]
 'format_timestamp(timestamp)' = 'timestamp.ago() ++ " " ++ timestamp.local().format("%F %R")'
 'format_short_signature(signature)' = 'signature.email().local()'
+# Past this many changed lines the embedded diff costs more (editor
+# fontification, scrolling) than the context it buys; the summary above
+# it still lists every touched file.
+'draft_diff_line_limit' = '2000'
 
 [templates]
 draft_commit_description = '''
@@ -50,10 +54,14 @@ concat(
   ),
   "JJ:\n",
   "JJ: ignore-rest\n",
-  surround(
-    "```diff\n",
-    "```",
-    diff.git(),
+  if(
+    diff.stat().total_added() + diff.stat().total_removed() <= draft_diff_line_limit,
+    surround(
+      "```diff\n",
+      "```",
+      diff.git(),
+    ),
+    "JJ: diff omitted: over " ++ draft_diff_line_limit ++ " changed lines\n",
   )
 )
 '''
