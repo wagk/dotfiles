@@ -24,6 +24,9 @@ placeholder = "red"
 # "empty description placeholder" = "blue"
 # "description placeholder" = "blue"
 working_copy = { underline = true, bold = false }
+author = "bright cyan"
+timestamp = "bright cyan"
+bookmarks = "magenta"
 
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
