@@ -10,7 +10,7 @@ diff-formatter = ":git"
 log-word-wrap = true
 # paginate = "never"
 # diff-editor = "ediff"
-pager = ["sh", "-c", "exec ${PAGER:-less -FRX}"]
+pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 
 # merge-editor = "mergiraf"
 # # difftastic
