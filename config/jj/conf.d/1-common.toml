@@ -24,7 +24,10 @@ placeholder = "red"
 # "empty description placeholder" = "blue"
 # "description placeholder" = "blue"
 working_copy = { underline = true, bold = false }
-author = "bright cyan"
+change_id = "default"
+commit_id = "default"
+author = "default"
+committer = "default"
 timestamp = "bright cyan"
 bookmarks = { color = "default", underline = true }
 
