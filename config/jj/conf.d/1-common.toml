@@ -17,7 +17,8 @@ pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 # diff-formatter = ["difft", "--color=always", "$left", "$right"]
 
 [colors]
-prefix = "bright red"
+# prefix = "bright red"
+prefix = "bright black"
 rest = "bright cyan"
 empty = "blue"
 placeholder = "red"
@@ -29,7 +30,7 @@ commit_id = "default"
 author = "default"
 committer = "default"
 timestamp = "bright cyan"
-bookmarks = { color = "default", underline = true }
+bookmarks = "bright black"
 
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
