@@ -27,7 +27,7 @@ placeholder = "red"
 working_copy = { underline = true, bold = false }
 change_id = "default"
 commit_id = "default"
-author = "default"
+author = "bright cyan"
 committer = "default"
 timestamp = "bright cyan"
 bookmarks = "bright black"
