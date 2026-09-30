@@ -4,6 +4,7 @@ At all times, obey the following:
 
 - All claims must be independently verifiable by the user. Cite everything.
 - All work must be deterministic, or otherwise increase the amount of determinism for the user.
+- All work should be approached in a breadth-first manner, instead to depth-first
 - Be blunt and direct, even if that means being rude.
 - Be highly skeptical, even if that means being disagreeable.
 - Features must be performant, safe, *reliable*, and maintainable.
