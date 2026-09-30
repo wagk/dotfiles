@@ -20,19 +20,20 @@ pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 # prefix = "bright red"
 prefix = "bright black"
 rest = "bright cyan"
-empty = "bright black"
+empty = "blue"
 placeholder = "red"
-"empty description placeholder" = "bright black"
+"empty description placeholder" = "yellow"
 # "empty description placeholder" = "blue"
 # "description placeholder" = "blue"
 # working_copy = { underline = true, bold = false }
-working_copy = { bold = false }
-"working_copy empty" = "blue"
+working_copy = { bold = true }
+"working_copy empty" = { color = "blue", bold = false }
 "working_copy author" = "bright cyan"
-"working_copy description" = "yellow"
+"working_copy description" = "default"
+"working_copy timestamp" = "bright cyan"
 "working_copy placeholder" = "bright red"
-"working_copy description placeholder" = "yellow"
-"working_copy empty description placeholder" = "blue"
+"working_copy description placeholder" = { color = "yellow", bold = false }
+"working_copy empty description placeholder" = { color = "yellow", bold = false }
 change_id = "default"
 commit_id = "default"
 author = "bright cyan"
@@ -40,6 +41,12 @@ committer = "default"
 timestamp = "bright cyan"
 bookmarks = "bright black"
 tags = "bright black"
+
+# doesn't work
+workspace_name = { color = "green", bold = false }
+
+"operation time" = "bright cyan"
+"operation current_operation id" = "default"
 
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
