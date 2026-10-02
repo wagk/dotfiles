@@ -231,6 +231,23 @@ else
 fi
 ''']
 
+[aliases.nn]
+doc = """
+`jj new` with a freeform message after `--`.
+Usage: `jj nm [NEW-ARGS...] [-- MESSAGE...]`
+
+Args before the first `--` go to `jj new` verbatim. Args after it are
+joined with spaces into `-m`; later `--` tokens are message text. With
+no `--`, or nothing after it, this is plain `jj new`.
+Example: `jj nm @- -- fix the thing`
+"""
+definition = ["bash", '''
+a=()
+while [ $# -gt 0 ] && [ "$1" != -- ]; do a+=("$1"); shift; done
+[ $# -gt 0 ] && shift
+if [ $# -gt 0 ]; then exec jj new "${a[@]}" -m "$*"; else exec jj new "${a[@]}"; fi
+''']
+
 # Meta-alias factoring out the shared `util exec -- bash -c` prefix.
 # Callers write `["bash", "<script>"]` and their args arrive as $1, $2, ...
 [aliases.bash]
