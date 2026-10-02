@@ -129,7 +129,7 @@ hs        = ["show"]
 # builtin_log() is a revset-alias, so overriding it in config also retargets these
 l         = ["bash", 'set -eo pipefail && jj log -n 30 --reversed -r "${1:-builtin_log()}"']
 ll        = ["bash", 'set -eo pipefail && jj log -n 30 --reversed -r "${1:-builtin_log()}" --stat']
-n         = ["new"]
+# n         = ["new"] # see the more complicated alias below
 nd        = ["begin"]
 ne        = ["next", "--edit"]
 o         = ["op"]
@@ -231,7 +231,7 @@ else
 fi
 ''']
 
-[aliases.nn]
+[aliases.n]
 doc = """
 `jj new` with a freeform message after `--`.
 Usage: `jj nm [NEW-ARGS...] [-- MESSAGE...]`
