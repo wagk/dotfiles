@@ -110,9 +110,9 @@ con       = ["resolve", "--list"]
 conf      = ["resolve", "--list"]
 conflict  = ["resolve", "--list"]
 conflicts = ["resolve", "--list"]
-d         = ["desc"]
-de        = ["desc"]
-des       = ["desc"]
+# d         = ["desc"]
+de        = ["d"]
+des       = ["d"]
 di        = ["diff"]
 dup       = ["duplicate"]
 e         = ["edit"]
@@ -175,7 +175,7 @@ definition = ["bash", 'set -euo pipefail && jj rebase -s "children(\"$1\") & mut
 [aliases.n]
 doc = """
 `jj new` with a freeform message after `--`.
-Usage: `jj nm [NEW-ARGS...] [-- MESSAGE...]`
+Usage: `jj n [NEW-ARGS...] [-- MESSAGE...]`
 
 Args before the first `--` go to `jj new` verbatim. Args after it are
 joined with spaces into `-m`; later `--` tokens are message text. With
@@ -187,6 +187,23 @@ a=()
 while [ $# -gt 0 ] && [ "$1" != -- ]; do a+=("$1"); shift; done
 [ $# -gt 0 ] && shift
 if [ $# -gt 0 ]; then exec jj new "${a[@]}" -m "$*"; else exec jj new "${a[@]}"; fi
+''']
+
+[aliases.d]
+doc = """
+`jj desc` with a freeform message after `--`.
+Usage: `jj d [NEW-ARGS...] [-- MESSAGE...]`
+
+Args before the first `--` go to `jj desc` verbatim. Args after it are
+joined with spaces into `-m`; later `--` tokens are message text. With
+no `--`, or nothing after it, this is plain `jj desc`.
+Example: `jj d @- -- fix the thing`
+"""
+definition = ["bash", '''
+a=()
+while [ $# -gt 0 ] && [ "$1" != -- ]; do a+=("$1"); shift; done
+[ $# -gt 0 ] && shift
+if [ $# -gt 0 ]; then exec jj desc "${a[@]}" -m "$*"; else exec jj desc "${a[@]}"; fi
 ''']
 
 # Meta-alias factoring out the shared `util exec -- bash -c` prefix.
