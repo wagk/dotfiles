@@ -20,20 +20,20 @@ pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 # prefix = "bright red"
 prefix = "bright black"
 rest = "bright cyan"
-empty = "blue"
+empty = "bright black"
 placeholder = "red"
-"empty description placeholder" = "yellow"
+"empty description placeholder" = "bright black"
 # "empty description placeholder" = "blue"
 # "description placeholder" = "blue"
 # working_copy = { underline = true, bold = false }
 working_copy = { bold = true }
-"working_copy empty" = { color = "blue", bold = false }
+"working_copy empty" = { color = "bright black", bold = false, underline = true }
 "working_copy author" = "bright cyan"
 "working_copy description" = "default"
 "working_copy timestamp" = "bright cyan"
 "working_copy placeholder" = "bright red"
-"working_copy description placeholder" = { color = "yellow", bold = false }
-"working_copy empty description placeholder" = { color = "yellow", bold = false }
+"working_copy description placeholder" = { color = "bright black", bold = false, underline = true }
+"working_copy empty description placeholder" = { color = "bright black", bold = false, underline = true }
 change_id = "default"
 commit_id = "default"
 author = "bright cyan"
