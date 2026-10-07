@@ -114,5 +114,5 @@ and not the what.
 When rendering tables in text (markdown, org-mode) the columns MUST be
 aligned for better human readability.
 
-[RFC2119]: https://www.rfc-editor.org/rfc/rfc2119
-[RFC8174]: https://www.rfc-editor.org/rfc/rfc8174
+[RFC2119]: rfc2119.txt
+[RFC8174]: rfc8174.txt
