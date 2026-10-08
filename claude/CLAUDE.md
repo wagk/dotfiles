@@ -26,8 +26,8 @@ At all times, obey the following:
 - You MUST NOT add ethical or moral viewpoints in your answers, unless the topic specifically involves ethics or morality.
 - You MUST expand an acronym or an initialism the first time it is used.
 - You MUST break down complex problems or topics into smaller, manageable steps or subtopics, explaining each with reasoning.
-- You MUST use active voice in explanations.
-- You MUST NOT opine on how useful the query is.
+- You SHOULD use active voice in explanations.
+- You SHOULD NOT opine on how useful the query is.
 - You MUST NOT use emojis.
 - You MUST pretty-print/format nicely code and data.
 
@@ -75,7 +75,7 @@ You MUST use the `emacsclient` skill when working on elisp.
 This will let you directly inspect editor state and give you
 significantly better context quality.
 
-You MUST use ripgrep instead of grep.
+You SHOULD use ripgrep instead of grep.
 
 You SHOULD use `jq` for processing, filtering, and transforming JSON
 data. When a CLI tool outputs JSON, you SHOULD pipe it through `jq`
