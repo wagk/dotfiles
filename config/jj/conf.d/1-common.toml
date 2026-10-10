@@ -51,6 +51,7 @@ workspace_name = { color = "green", bold = false }
 [git]
 # TODO: make anything that doesn't follow proper commit headers private
 private-commits = "subject(regex-i:'\\[[^\\]]*\\b(ai|keep|dnm|dnp|private|slop)\\b[^\\]]*\\]')"
+colocate = true
 
 [remotes.origin]
 auto-track-bookmarks = "glob:*"
