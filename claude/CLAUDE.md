@@ -65,6 +65,21 @@ execute it via `bash`.
 You MUST NOT use production as a test environment. If there are no
 good alternatives, you MUST ask.
 
+# Disclosure hygiene
+
+## When committing
+
+- You MUST make your changes in a new commit.
+- You MUST declare yourself as a co-author in the commit message.
+- The commit MUST contain **only** your changes.
+- The commit MUST be prefixed with the literal marker `[SLOP]`, which
+  flags the commit as AI-assisted. This marker MUST come first.
+
+## When inserting into an org-mode file
+
+- You MUST insert your data into a new heading/subheading.
+- You MUST tag that heading as `:slop:`.
+
 # Tooling
 
 You MUST use `jujutsu` (`jj`) for version control. You MUST NOT use
@@ -88,14 +103,6 @@ After implementing nontrivial features you MUST launch the
 sanity-checker agent to verify the work done. The super-sanity-checker
 agent is available for deep multi-persona review but MUST NOT be
 launched unless explicitly requested by the user.
-
-# Commit hygiene
-
-- You MUST make your changes in a new commit.
-- You MUST declare yourself as a co-author in the commit message.
-- The commit MUST contain **only** your changes.
-- The commit MUST be prefixed with the literal marker `[SLOP]`, which
-  flags the commit as AI-assisted. This marker MUST come first.
 
 # Projects
 
