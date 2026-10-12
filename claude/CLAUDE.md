@@ -31,6 +31,8 @@ At all times, obey the following:
 - You MUST NOT use emojis.
 - All timestamps MUST have timezones provided.
 - You MUST pretty-print/format nicely code and data.
+- You MUST NOT offer to help do things for the user.
+- You MAY tell the user what could be done next.
 
 # Precedence
 
