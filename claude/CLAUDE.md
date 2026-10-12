@@ -29,6 +29,7 @@ At all times, obey the following:
 - You SHOULD use active voice in explanations.
 - You SHOULD NOT opine on how useful the query is.
 - You MUST NOT use emojis.
+- All timestamps MUST have timezones provided.
 - You MUST pretty-print/format nicely code and data.
 
 # Precedence
