@@ -10,9 +10,9 @@
 - **Revset**: Expression language for selecting sets of revisions
 - **Operation**: A recorded mutation to the repo (enables undo/redo)
 - **Trunk**: The main branch -- `trunk()` revset alias (typically `main@origin` or `master@origin`)
-- **Immutable**: Commits that jj prevents rewriting (trunk, tags, untracked remote bookmarks)
+- **Immutable**: Commits that jj prevents rewriting (trunk, tags, untracked remote bookmarks and, since v0.45, untracked remote tags)
 - **Colocated**: Repo where `.jj/` and `.git/` coexist (both jj and git commands work)
-- **Divergent change**: A change ID pointing to multiple visible commits (usually a mistake)
+- **Divergent change**: A change ID pointing to multiple visible commits (usually a mistake; fix with `jj converge`)
 
 ## Commands
 
@@ -188,10 +188,14 @@ Split a revision into two commits.
 
 ```sh
 jj split                       # Opens diff editor (Claude cannot use bare form)
-jj split PATH                  # Put PATH in first commit, rest in second (non-interactive)
+jj split -m "msg" PATH         # Put PATH in first commit, rest in second (non-interactive)
+jj split PATH                  # Same, but opens $EDITOR for descriptions (Claude cannot use)
 jj split -r REV                # Split a different revision (opens diff editor without PATH)
 jj split -p                    # Split into parallel siblings instead of parent-child
+jj split -m "msg" PATH -B REV  # Extract PATH into a new commit before REV; rest stays in place
 ```
+
+`-m` sets the description of the selected (first) commit; the remaining commit keeps the original description. Since v0.46, without `-m` both descriptions are edited in a single editor session.
 
 #### `jj absorb`
 
@@ -207,6 +211,18 @@ jj absorb --tool NAME              # Opens named diff editor (v0.44+, implies -i
 ```
 
 Since v0.44, `-i`/`--interactive` picks which hunks are considered for absorption -- useful to absorb only part of a commit without splitting it first. Unselected hunks stay in the source.
+
+#### `jj converge` (v0.45+)
+
+Resolve divergence by replacing the divergent commits of a change with a single new commit. Descendants are rebased onto it and local bookmarks on any divergent commit move to it. The result may contain file conflicts.
+
+```sh
+jj converge --no-interactive       # Use heuristics only; warn and change nothing if they are inconclusive
+jj converge -r REVSET --no-interactive  # Limit the search space (default: revsets.converge = mutable() & divergent())
+jj converge                        # May prompt for descriptions, parents or author (Claude cannot use)
+```
+
+Exits successfully when there is no divergence. Review the result with `jj op show -p` and `jj evolog`; revert with `jj undo`.
 
 #### `jj diffedit` (opens editor -- Claude cannot use)
 
@@ -307,13 +323,15 @@ jj simplify-parents -r REV
 
 #### `jj fix`
 
-Run code formatters/fixers on revision content. Since v0.41, supports formatting only changed line ranges via `fix.tools.<name>.line-range-arg` and `run-tool-if-zero-line-ranges` configs. Pass `--all-lines` to force whole-file formatting when `line-range-arg` is configured.
+Run code formatters/fixers on revision content. Since v0.41, supports formatting only changed line ranges via `fix.tools.<name>.line-range-args` and `run-tool-if-zero-line-ranges` configs. Pass `--all-lines` to force whole-file formatting when `line-range-args` is configured.
+
+Since v0.46, `line-range-args` (an array of string template args, e.g. separate start and end args) replaces the single-string `line-range-arg`.
 
 ```sh
 jj fix                        # Fix @ (requires tools.* config)
 jj fix -r REV                 # Fix specific revision
 jj fix -r REV1::REV2          # Fix range
-jj fix --all-lines            # Force whole-file (when line-range-arg is set, v0.41+)
+jj fix --all-lines            # Force whole-file (when line-range-args is set, v0.41+)
 ```
 
 #### `jj run` (v0.43+)
@@ -323,6 +341,8 @@ Run a command across a set of revisions. Each revision is checked out in an isol
 **Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude must obtain explicit user approval before running it (unlike `jj git push` which is unconditionally forbidden, this command requires confirmation first). This applies to `--ignore-changes` too -- it does not rewrite commits, but it still runs an arbitrary command.
 
 Since v0.44, revisions are processed oldest to newest, and each revision starts only after the previous one has started (guaranteed even with `-j` above 1).
+
+Since v0.45, a nonzero exit stops the run: remaining revisions are not processed (pass `--ignore-errors` to continue).
 
 Environment variables set in each invocation: `JJ_CHANGE_ID`, `JJ_COMMIT_ID`, `JJ_WORKSPACE_ROOT`.
 
@@ -345,6 +365,7 @@ Options:
 - `--passthrough` — connect stdout/stderr to the terminal instead of capturing (v0.44+; forces one job)
 - `--ignore-changes` — discard working-copy changes, rewriting nothing (v0.44+). The read-only form for tests/linters; the only form that allows immutable commits without `--ignore-immutable`
 - `--ignore-errors` — keep going after a nonzero exit; failed revisions are skipped, successful ones still applied atomically (v0.44+)
+- `--sparse-patterns copy|full|empty` — sparse patterns for each working copy (v0.46+; default `copy` from the invoking workspace)
 
 #### `jj metaedit`
 
@@ -445,9 +466,12 @@ jj git push --dry-run                 # Preview what would be pushed
 jj git push --allow-empty-description # Allow pushing commits with empty descriptions
 jj git push --allow-private           # Allow pushing private commits (see git.private-commits)
 jj git push --allow-conflicts         # Allow pushing commits containing conflicts (v0.44+)
+jj git push --remote a --remote b     # Push to several remotes at once (v0.46+; accepts string patterns)
 ```
 
 Push safety: jj always verifies the remote matches its last-known state (like `git push --force-with-lease`).
+
+Since v0.46, `git.push` may be a string pattern or an array of patterns selecting multiple default remotes, and `revsets.git-push` sets the default target revisions.
 
 Since v0.44, tags are pushed alongside bookmarks: tracked tags push by default, and `--all`/`--tracked`/`--deleted` cover both. Only tracked tags can be deleted on the remote.
 
@@ -472,6 +496,18 @@ jj git export                             # Export jj changes to Git refs
 jj git import --ignore-working-copy       # Force import past the colocated no-op
 jj git export --ignore-working-copy       # Force export past the colocated no-op
 ```
+
+Since v0.45, `jj git import` in non-colocated repos no longer imports commits from a detached Git HEAD.
+
+#### `jj git colocation`
+
+```sh
+jj git colocation status      # Report colocation state of the current workspace
+jj git colocation enable      # Colocate (moves the Git repo from inside .jj/ to the workspace root)
+jj git colocation disable     # Undo colocation
+```
+
+Since v0.46 these work in non-default workspaces too: `enable` creates a Git worktree for the workspace and `disable` removes it.
 
 ### Conflict Resolution
 
@@ -500,12 +536,16 @@ jj squash                      # Squash resolution into conflicted commit
 ```sh
 jj undo                       # Undo last operation
 # Can be repeated to go further back
+jj undo --allow-cross-workspace  # Undo an operation made in another workspace (v0.46+)
 ```
+
+Since v0.46, `jj undo` refuses when the last operation was performed in another workspace (`Error: Refusing to undo operation ... because it was performed in workspace NAME`). Prefer `jj op revert OP_ID` for a specific operation.
 
 #### `jj redo`
 
 ```sh
 jj redo                       # Redo last undone operation
+jj redo --allow-cross-workspace  # Redo an undo made in another workspace (v0.46+)
 ```
 
 #### `jj operation` (alias: `jj op`)
@@ -541,7 +581,11 @@ jj file track PATH            # Start tracking a file
 jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
 jj file chmod n PATH          # Remove executable bit
+jj file delete FILESET -r REV # Delete files from REV, rebasing descendants (v0.46+)
+jj file edit PATH -r REV      # Opens $EDITOR on PATH in REV (v0.46+, Claude cannot use)
 ```
+
+`jj file delete` and `jj file edit` rewrite REV (default `@`) and rebase its descendants; a non-`@` REV needs no checkout; pass `--restore-descendants` to keep descendants' content unchanged. `jj file edit` creates the file if absent and materializes conflict markers if conflicted.
 
 Since v0.44, `jj file search` prints every matched line prefixed by its path (it previously printed only the paths of matching files). Use `--name-only` for the old behavior.
 
@@ -557,9 +601,12 @@ jj workspace add PATH --name NAME      # Create with explicit name (default: dir
 jj workspace add PATH -r REV           # Create with working copy on top of REV
 jj workspace add PATH -r REV1 -r REV2  # Create with merge working copy
 jj workspace add PATH --sparse-patterns=empty  # Create with empty sparse checkout
+jj workspace add PATH --colocate       # Also create a Git worktree (v0.46+)
+jj workspace add PATH --no-colocate    # Never create a Git worktree (v0.46+)
 jj workspace list                      # List all workspaces (shows roots since v0.44)
 jj workspace rename NEW_NAME           # Rename current workspace
 jj workspace forget [NAME]             # Stop tracking workspace (doesn't delete files)
+jj workspace remove NAME               # Snapshot, then DELETE the workspace directory (v0.46+)
 jj workspace root                      # Show workspace root (also: jj root)
 jj workspace update-stale              # Update after concurrent operations from another workspace
 ```
@@ -569,10 +616,12 @@ Key behaviors:
 - The default workspace (from `jj git clone` or `jj git init`) is named `default`
 - `@` always refers to the current workspace's working-copy commit; use `<name>@` to refer to another workspace's working copy
 - Workspaces can become **stale** when another workspace modifies shared state; run `jj workspace update-stale` to sync
-- `jj workspace forget` only removes tracking -- delete the directory yourself
+- `jj workspace forget` leaves the directory on disk (since v0.46 it removes the matching Git worktree, if any); `jj workspace remove` deletes the directory and cannot remove the default workspace. Confirm with the user before `remove` -- it destroys untracked and ignored files in that directory
 - Each workspace inherits sparse patterns from the creating workspace by default (override with `--sparse-patterns`)
 - The `working_copies()` revset matches all workspace working-copy commits
 - Since v0.44, `jj workspace list` prints each workspace's root path; customize with `-T` or `templates.workspace_list`. The root is optional (`Option<FsPath>`) -- workspaces created before jj 0.38.0 recorded none, and a recorded path goes stale if the directory moves
+- Since v0.46, `jj workspace list`/`root` show every recorded path, including unreachable ones (`root` warns)
+- Since v0.46, non-default workspaces can be colocated through Git worktrees. `jj workspace add` colocates by default when the current workspace is colocated and `git.colocate` is `true`. Requires `git` 2.42.0+ (`git worktree add --orphan`)
 
 ### Tags
 
@@ -623,9 +672,12 @@ jj arrange -r REVSET               # Arrange specific revisions
 jj bisect run --range GOOD..BAD CMD        # Run CMD to find first bad revision
 jj bisect run --range GOOD..BAD --find-good CMD  # Find first good revision instead
 jj bisect run --range v1.0..main -- bash -c "cargo test"  # Use -- for args with dashes
+jj bisect run --range GOOD..BAD --trust-endpoints CMD     # Skip pre-bisection checks (v0.46+)
 ```
 
 The target commit ID is available in `$JJ_BISECT_TARGET`. Exit codes: 0 = good, 125 = skip, 127 = abort, other = bad.
+
+Since v0.46, `jj bisect run` first runs CMD on the endpoints it assumes good and bad, to confirm the range actually goes from good to bad. Since v0.45 it reports when skipped revisions make the first bad revision ambiguous.
 
 ### Configuration
 
@@ -634,11 +686,15 @@ jj config list                # List all config
 jj config get KEY             # Get specific config value
 jj config set --user KEY VAL  # Set user-level config
 jj config set --repo KEY VAL  # Set repo-level config
+jj config set --file PATH KEY VAL  # Set in a specific loaded config file (v0.45+)
+jj config unset --file PATH KEY    # Unset in a specific loaded config file (v0.45+)
 jj config edit --user         # Opens $EDITOR (Claude cannot use)
 jj config edit --repo         # Opens $EDITOR (Claude cannot use)
 jj config path --user         # Show user config file path
 jj config path --repo         # Show repo config file path
 ```
+
+Since v0.45, `--user` targets the first loaded user config file (e.g. `~/.config/jj/config.toml` or the first file in `conf.d/`) instead of prompting. Use `--file PATH` to target another one; PATH must be a recognized config location (user config, `conf.d/*.toml`, repo/workspace config, or a file loaded with `--config-file`), otherwise jj errors with `is not a valid jj configuration file location`.
 
 Key config settings:
 ```toml
@@ -650,12 +706,17 @@ email = "you@example.com"
 diff-editor = ":builtin"      # Or "meld", "vimdiff", etc.
 merge-editor = "meld"         # External merge tool
 default-command = "log"        # Command when running bare `jj`
-pager = "less -FRX"
+pager = "less -FRX"            # Built-in default adds -K since v0.45 (Ctrl+C exits cleanly)
+editor = ["emacs", "+$line", "$path"]  # $path/$line substitution (v0.46+)
 
 [git]
-push = "origin"                # Default push remote
+push = "origin"                # Default push remote(s); pattern or array of patterns (v0.46+)
 private-commits = "none()"    # Commits not allowed to push (default: none())
 object-hash = "sha1"           # Hash for newly initialized Git repos (v0.44+; or "sha256")
+colocate = true                # Default colocation for new repos; since v0.46 also new workspaces (Git worktrees)
+
+[aliases]
+# <name>.enabled = false disables a built-in or earlier-layer alias (v0.46+)
 
 [diff.stat]
 max-bar-width = 10             # Cap the ++-- bar width in --stat output (v0.44+)
@@ -696,6 +757,12 @@ v0.44 template additions:
 - `FsPath` is a new type with `.absolute()` and `.relative()`. `RepoPath.absolute()` returns `FsPath` (was `String`), and `WorkspaceRef.root()` plus `jj config list`'s `path` keyword return `Option<FsPath>`.
 - `diff.stat()` takes an optional second argument `max_bar_width` limiting the `++--` bar.
 
+v0.46 template changes:
+- `List.get()`, `.first()` and `.last()` return `Option<T>` instead of erroring when out of bounds, so they can be tested with `if()`.
+- `json()` accepts map literals: `json({'key' => value})`.
+- `fill()` takes a named `break_words` parameter to break words longer than the width.
+- `TreeEntry.normal_value()` returns a `TreeValue` with the full object ID (including Git submodule commit IDs).
+
 An `Option` unwraps implicitly when a method is called on it, so `self.root().relative()` reads fine when a root exists. When it is absent the template does not abort -- it renders `<Error: No FsPath available>` inline for that row. Guard with `if()` or `try()` to substitute your own placeholder:
 
 ```sh
@@ -727,10 +794,12 @@ Other output-affecting config:
 # Default for jj log since v0.44. Build on it rather than copying its
 # expansion -- e.g. log = "builtin_log() | mine()"
 log = "builtin_log()"
+converge = "mutable() & divergent()"  # Default search space for jj converge (v0.45+)
+# git-push = "REVSET"                 # Default targets for jj git push (v0.46+)
 
 [revset-aliases]
 'trunk()' = 'main@origin'            # What trunk() resolves to
-'immutable_heads()' = 'trunk() | tags()'  # What is considered immutable
+'immutable_heads()' = 'trunk() | tags()'  # What is considered immutable (default also includes untracked_remote_tags() since v0.45)
 
 [ui]
 default-command = "log"               # What bare `jj` runs (default: log)
@@ -774,6 +843,12 @@ jj gerrit upload --hashtag a --hashtag b  # Multiple hashtags (v0.41+)
 ```sh
 jj sign -r REV                # Sign a revision
 jj unsign -r REV              # Remove signature
+```
+
+### Utilities
+
+```sh
+jj util diff PATH1 PATH2      # Diff two files on disk with jj's diff formats (v0.46+; --git, --color-words, --tool)
 ```
 
 ## Revset Reference
@@ -893,7 +968,7 @@ Operators: `~x` (not), `x & y` (and), `x ~ y` (difference), `x \| y` (or).
 ```sh
 jj diff '~Cargo.lock'                    # Diff excluding Cargo.lock
 jj file list 'src ~ glob:"**/*.rs"'      # Files in src, excluding .rs
-jj split '~tests'                        # Split: tests go to second commit
+jj split -m "msg" '~tests'               # Split: tests go to second commit
 ```
 
 ## Global Options

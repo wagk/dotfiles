@@ -19,6 +19,8 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git status`                  | `jj st`                        | Also shows conflicts and bookmark info                    |
 | `git add FILE`                | *(not needed)*                 | All changes auto-tracked                                  |
 | `git add -p`                  | *(not needed)*                 | Use `jj split` or `jj squash -i` to separate changes      |
+| `git rm FILE`                 | `rm FILE`                      | Deletion is auto-tracked                                  |
+| *(no equivalent)*             | `jj file delete FILE -r REV`   | Delete from any revision, no checkout (v0.46+)            |
 | `git commit -m "msg"`         | `jj commit -m "msg"`           | Or: `jj describe -m "msg"` then `jj new`                  |
 | `git commit --amend`          | `jj squash`                    | Moves `@` changes into parent                             |
 | `git commit --amend -m "msg"` | `jj describe -r @- -m "msg"`   | After `jj new`; or `jj describe -m "msg"` before `jj new` |
@@ -91,6 +93,7 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git push (current change)`   | `jj git push -c @`                          | **User only**                              |
 | `git push --tags`             | `jj git push -t 'PATTERN'`                  | **User only**; tracked tags also go with `--all` (v0.44+) |
 | `git push --force-with-lease` | `jj git push`                               | **User only** (default behavior)           |
+| `git push` to several remotes | `jj git push --remote a --remote b`         | **User only**; or `git.push` array (v0.46+) |
 | `git remote add NAME URL`     | `jj git remote add NAME URL`                |                                            |
 | `git remote -v`               | `jj git remote list`                        |                                            |
 | `git config remote.X.tagOpt`  | `remotes.X.fetch-tags = 'PATTERN'`          | `tagOpt` ignored since v0.44; `'~*'` disables tag fetching |
@@ -105,7 +108,8 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | `git worktree add PATH`             | `jj workspace add PATH`                                       | Working copy shares parent(s) of current `@` |
 | `git worktree add -b NEW PATH BASE` | `jj workspace add PATH -r BASE` then `jj bookmark create NEW` | Create workspace + bookmark                  |
 | `git worktree list`                 | `jj workspace list`                                           |                                              |
-| `git worktree remove PATH`          | `jj workspace forget NAME` then `rm -rf PATH`                 | `forget` only untracks; delete dir yourself  |
+| `git worktree remove PATH`          | `jj workspace remove NAME`                                    | Snapshots, then deletes the dir (v0.46+)     |
+| `git worktree remove PATH` (keep)   | `jj workspace forget NAME`                                    | Untracks only; files stay on disk            |
 | `git worktree prune`                | *(not needed)*                                                | No equivalent of dangling worktrees          |
 | `git worktree repair`               | `jj workspace update-stale`                                   | Fixes stale workspace after concurrent ops   |
 | *(no equivalent)*                   | `jj workspace rename NEW`                                     | Rename the current workspace                 |
@@ -116,6 +120,8 @@ Key differences from `git worktree`:
 - **Sparse patterns per workspace**: Each jj workspace can have independent sparse checkout patterns. New workspaces inherit from the creating workspace by default.
 - **Workspace identity in log**: Other workspaces show up in `jj log` as `<name>@` (e.g., `build@`), so you can see what each workspace is working on.
 - **Addressing other workspaces**: Use `<workspace_name>@` in revsets to refer to another workspace's working-copy commit.
+- **Git worktrees underneath (v0.46+)**: In a colocated repo, `jj workspace add` also creates a Git worktree (control with `--[no-]colocate` and `git.colocate`), so `git` commands work inside the new workspace. `remove` deletes the worktree with the directory; `forget` unregisters the Git worktree (per the v0.46 release notes).
+- **Per-workspace undo (v0.46+)**: `jj undo`/`jj redo` refuse to act on an operation from another workspace unless given `--allow-cross-workspace`.
 
 ### Undo and Recovery
 
@@ -247,9 +253,8 @@ jj log -r 'working_copies()'    # Show all workspace @ commits
 cd ../myrepo-test
 jj workspace update-stale        # Sync with latest repo state
 
-# Done with a workspace
-jj workspace forget test          # Stop tracking
-rm -rf ../myrepo-test             # Clean up files
+# Done with a workspace (deletes ../myrepo-test; confirm with the user first)
+jj workspace remove test
 
 # List all active workspaces
 jj workspace list
@@ -270,3 +275,4 @@ When `jj` and `git` share the same repo (default for `jj git clone` and `jj git 
 - After using `git` commands, run any `jj` command to sync
 - Bookmarks map directly to Git branches
 - Since v0.44, `jj git import`/`export` are no-ops here (the sync is automatic and the explicit commands raced); pass `--ignore-working-copy` to force one
+- Since v0.46, additional workspaces are colocated too (as Git worktrees); `jj git colocation status|enable|disable` works per workspace. Requires `git` 2.42.0+

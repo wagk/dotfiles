@@ -62,8 +62,10 @@ jj describe -m "msg"     # Set/update description of @ (or -r REV)
 jj edit REV              # Set REV as working-copy commit (resume editing)
 jj next / jj prev        # Navigate working copy to child/parent
 jj squash                # Move @'s changes into parent (like git commit --amend)
-jj split PATH            # Put PATH changes in first commit, rest in second
+jj split -m "msg" PATH   # Put PATH changes in first commit, rest in second (-m avoids the editor)
 jj abandon REV           # Remove commit, rebase descendants onto its parent
+jj file delete PATH -r REV  # Delete files from REV and rebase descendants; no checkout needed (v0.46+)
+jj converge --no-interactive  # Resolve divergent changes automatically, or abort (v0.45+)
 
 jj rebase -s REV -d DEST # Rebase REV and descendants onto DEST
 jj rebase -r REV -d DEST # Rebase only REV (not descendants) onto DEST
@@ -113,7 +115,7 @@ jj new CONFLICTED_REV
 jj squash
 
 # Move parts of a commit (jj squash -i and bare jj split open editors -- Claude cannot use)
-jj split PATH -r REV          # Put PATH in first commit, rest in second (non-interactive)
+jj split -m "msg" PATH -r REV # Put PATH in first commit, rest in second (non-interactive)
 
 # Reorder commits
 jj rebase -r CHILD -d NEW_PARENT
@@ -151,3 +153,6 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 | Using `jj revert -r REV` without placement        | `jj revert` now requires `-o`/`-A`/`-B`. Use `jj revert -r REV -o @` to place on top of `@`.         |
 | Parsing `jj file search` as a filename list       | Since v0.44 it prints matched lines prefixed by path. Pass `--name-only` for paths alone.             |
 | Assuming a repeated flag is an error              | Since v0.44 the last occurrence wins, so `jj log -n 5 -n 10` shows 10 and alias defaults are overridable. |
+| Running `jj split PATH` without `-m`              | It opens an editor for the descriptions (one session since v0.46). Pass `-m` to stay non-interactive. |
+| `jj undo` of another workspace's operation        | Since v0.46 it refuses. Use `jj op revert OP_ID`, or `--allow-cross-workspace` with user approval.   |
+| Using `jj workspace remove` to stop tracking      | Since v0.46 it deletes the workspace directory. Use `jj workspace forget` to keep the files.          |
