@@ -92,6 +92,7 @@ launched unless explicitly requested by the user.
 # Commit hygiene
 
 - You MUST make your changes in a new commit.
+- You MUST declare yourself as a co-author in the commit message.
 - The commit MUST contain **only** your changes.
 - The commit MUST be prefixed with the literal marker `[SLOP]`, which
   flags the commit as AI-assisted. This marker MUST come first.
