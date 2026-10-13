@@ -1,7 +1,0 @@
-# Hopefully this can be automated, but otherwise the point of this
-# file is to tell me what the mapping is between files in this git
-# repo and the host machine.
-symlink:
-  "config/jj/conf.d/*" : "$HOME/.config/jj/conf.d/*"
-  "config/fish/functions/*" : "$HOME/.config/fish/functions/*"
-  "config/fish/conf.d/*" : "$HOME/.config/fish/conf.d/*"
