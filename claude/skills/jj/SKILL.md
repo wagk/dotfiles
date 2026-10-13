@@ -26,6 +26,18 @@ Run `jj help` for command list. Run `jj help -k <keyword>` for topics: `tutorial
 
 Local operations (commit, rebase, bookmark create, workspace add, etc.) are permitted. Only the user may push.
 
+## Using Workspaces for nontrivial investigations
+
+If you need to perform a deep dive on a jj repository, do create a
+temporary workspace and perform investigations there. This unblocks
+the user from working concurrently in his workspace.
+
+All such workspaces you create MUST:
+- Be prefixed with `claude`.
+- Be created in a temporary directory
+- Be cleaned up once the investigation is done, and permission is
+  granted.
+
 ## Key Concepts (vs Git)
 
 | Concept         | Git                            | jj                                                                                |
