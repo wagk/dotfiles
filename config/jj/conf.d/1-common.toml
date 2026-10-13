@@ -6,15 +6,14 @@ conflict-marker-style = "git"
 default-command = ["l"]
 # default-command = [ "log", "-n", "20", "--reversed", "-r", "latest(master, 20) | visible_heads()" ]
 # default-command = "-h"
-diff-formatter = ":git"
 log-word-wrap = true
 # paginate = "never"
 # diff-editor = "ediff"
 pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 
-# merge-editor = "mergiraf"
-# # difftastic
-# diff-formatter = ["difft", "--color=always", "$left", "$right"]
+merge-editor = "mergiraf"
+# diff-formatter = ["difft", "--color=always", "--width=$width", "$left", "$right"]
+diff-formatter = ":git"
 
 [colors]
 # prefix = "bright red"
