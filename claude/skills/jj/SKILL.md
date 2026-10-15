@@ -62,8 +62,8 @@ See git-to-jj.md in this directory for Git-to-jj translation table.
 jj st                    # Status (working copy changes, conflicts)
 jj log                   # Revision history (graph view)
 jj log -r REVSET         # Filter log by revset expression
-jj diff                  # Diff of working-copy commit vs parent
-jj show REV              # Show a specific revision's description + diff
+jj diff --git            # Diff of working-copy commit vs parent
+jj show REV --git        # Show a specific revision's description + diff
 
 jj new                   # Start new change on top of @ (like finishing current work)
 jj new REV               # Start new change on top of REV
@@ -150,6 +150,20 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 - Use `-T` to force a known template for structured output (e.g., `jj log --no-graph -r @ -T 'change_id ++ "\n"'`)
 - Use revsets and flags for filtering rather than parsing log output
 - See jj-reference.md "Template Customization" section for details
+
+## Diff Format: Always `:git`
+
+**Always pass `--git` (equivalent to `--tool=:git`) to any command that prints a diff.** Never rely on `ui.diff-formatter`; users point it at external tools (e.g. difftastic) whose output is not a parseable patch.
+
+Applies to: `jj diff`, `jj show`, `jj log -p`, `jj evolog -p`, `jj interdiff`, `jj op show -p`, `jj op log -p`, `jj op diff -p`.
+
+```sh
+jj diff --git
+jj show REV --git
+jj log -p --git -r REV
+```
+
+Summary-only flags (`-s`, `--stat`, `--name-only`) need no `--git`.
 
 ## Common Mistakes
 
