@@ -63,6 +63,10 @@ the result.
 When running scripts, you MUST first write it out into a file, and then
 execute it via `bash`.
 
+Throwaway boilerplate scripts SHOULD be designed in a way that fails
+fast, loudly, informatively, and with guards against
+breaking/degrading the user's development environment.
+
 # Environments
 
 You MUST NOT use production as a test environment. If there are no
