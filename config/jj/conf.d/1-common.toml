@@ -12,8 +12,8 @@ log-word-wrap = true
 pager = ["sh", "-c", "exec ${PAGER:-less -FRXK}"]
 
 merge-editor = "mergiraf"
-# diff-formatter = ["difft", "--color=always", "--width=$width", "$left", "$right"]
-diff-formatter = ":git"
+diff-formatter = ["difft", "--color=always", "--width=$width", "$left", "$right"]
+# diff-formatter = ":git"
 
 [colors]
 # prefix = "bright red"
