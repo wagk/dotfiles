@@ -6,10 +6,16 @@ tools: Bash
 
 # Always use emacsclient
 
-The user has an Emacs server running. **All** Emacs operations must go
-through `emacsclient`, never `emacs` or `emacs --batch`. This includes
-both user-requested actions and agent-initiated operations like byte
-compilation, syntax checking, or running tests.
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in
+BCP 14 (RFC2119) (RFC8174) when, and only when, they appear in all
+capitals, as shown here.
+
+The user has an Emacs server running. **All** Emacs operations MUST go
+through `emacsclient`; `emacs` and `emacs --batch` MUST NOT be used.
+This includes both user-requested actions and agent-initiated
+operations like byte compilation, syntax checking, or running tests.
 
 ## Examples
 
@@ -38,8 +44,11 @@ compilation, syntax checking, or running tests.
 
 ## Rules
 
-- Always use `emacsclient`, never `emacs` or `emacs --batch`.
-- Use `--no-wait` when opening files so the command returns immediately.
-- Use `--eval` when evaluating elisp.
-- Always format `--eval` elisp across multiple lines with proper indentation.
-- Run `emacsclient` commands via the Bash tool.
+- You MUST use `emacsclient`; you MUST NOT use `emacs` or
+  `emacs --batch`.
+- You MUST pass `--no-wait` when opening files so the command returns
+  immediately.
+- You MUST pass `--eval` when evaluating elisp.
+- `--eval` elisp MUST be formatted across multiple lines with proper
+  indentation.
+- `emacsclient` commands MUST be run via the Bash tool.
