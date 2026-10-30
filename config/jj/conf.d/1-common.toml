@@ -28,6 +28,7 @@ placeholder = "red"
 working_copy = { bold = true }
 "working_copy empty" = { color = "bright black", bold = false, underline = true }
 "working_copy author" = "bright cyan"
+"working_copy committer" = "bright cyan"
 "working_copy description" = "default"
 "working_copy timestamp" = "bright cyan"
 "working_copy placeholder" = "bright red"
@@ -36,7 +37,7 @@ working_copy = { bold = true }
 change_id = "default"
 commit_id = "default"
 author = "bright cyan"
-committer = "default"
+committer = "bright cyan"
 timestamp = "bright cyan"
 bookmarks = "bright black"
 tags = "bright black"
