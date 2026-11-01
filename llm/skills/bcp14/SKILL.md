@@ -1,6 +1,16 @@
 ---
 name: bcp14
-description: Use when writing, reviewing, or interpreting normative text that uses requirement key words (MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY, OPTIONAL) -- specifications, Requests for Comments (RFCs), CLAUDE.md files, skills, agent definitions, or policies. TRIGGER when a document cites BCP 14, RFC 2119, or RFC 8174, or when a citation of their exact wording or section numbers is needed.
+description: >
+    Use when writing, reviewing, or interpreting normative text that
+    uses requirement key words (MUST, MUST NOT, REQUIRED, SHALL, SHALL
+    NOT, SHOULD, SHOULD NOT, RECOMMENDED, NOT RECOMMENDED, MAY,
+    OPTIONAL) -- specifications, Requests for Comments (RFCs),
+    CLAUDE.md files, skills, agent definitions, or policies. TRIGGER
+    when a document contains the BCP 14 key-word boilerplate ("The key
+    words ... are to be interpreted as described in BCP 14 [RFC2119]
+    [RFC8174]"), when it otherwise cites BCP 14, RFC 2119, or RFC
+    8174, or when a citation of their exact wording or section numbers
+    is needed.
 ---
 
 # BCP 14 (RFC 2119 and RFC 8174)
@@ -13,7 +23,9 @@ section 1 says "This document is part of BCP 14." Together they fix the
 meaning of eleven requirement key words. Quotes below are verbatim;
 cite them with the RFC and section number.
 
-Full texts: rfc2119.txt and rfc8174.txt in this directory. Sources:
+Full texts: rfc2119.txt and rfc8174.txt in this directory; the
+[RFC2119] and [RFC8174] tags in the boilerplate refer to them, so
+documents need no link to these files. Sources:
 <https://www.rfc-editor.org/rfc/rfc2119>,
 <https://www.rfc-editor.org/rfc/rfc8174>.
 

@@ -1,9 +1,24 @@
 ---
 name: jj
-description: Use when working in any repository that uses Jujutsu (jj), including colocated jj+git repositories (which report as git repos but use jj for version control), performing jj version control operations, committing, branching, rebasing, or translating Git workflows to jj equivalents. TRIGGER when the CLAUDE.md or instructions mention jj or jujutsu, when a .jj directory exists, or when the user references jj commands or concepts such as changesets.
+description: >
+    Use when working in any repository that uses Jujutsu (jj),
+    including colocated jj+git repositories (which report as git repos
+    but use jj for version control), performing jj version control
+    operations, committing, branching, rebasing, or translating Git
+    workflows to jj equivalents. TRIGGER when the CLAUDE.md or
+    instructions mention jj or jujutsu, when a .jj directory exists,
+    or when the user references jj commands or concepts such as
+    changesets.
 ---
 
 # Using Jujutsu (jj)
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+"OPTIONAL" in this document are to be interpreted as described in
+BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+capitals, as shown here. This applies to SKILL.md, jj-reference.md,
+and git-to-jj.md.
 
 ## Overview
 
@@ -13,11 +28,11 @@ Run `jj help` for command list. Run `jj help -k <keyword>` for topics: `tutorial
 
 ## Commands Requiring User Approval
 
-`jj run` executes an arbitrary command across revisions and rewrites history in bulk. Claude must obtain **explicit user approval** before using it. It is not unconditionally forbidden (unlike `jj git push`), but Claude may not initiate it without the user's go-ahead.
+`jj run` executes an arbitrary command across revisions and rewrites history in bulk. Claude MUST obtain **explicit user approval** before using it. It is not unconditionally prohibited (unlike `jj git push`).
 
-## Remote Modification: FORBIDDEN
+## Remote Modification: Prohibited
 
-**Claude must NEVER push to remotes.** `jj git push` in any form is explicitly denied. This includes:
+**Claude MUST NOT push to remotes.** `jj git push` in any form is explicitly denied. This includes:
 - `jj git push`
 - `jj git push -b BOOKMARK`
 - `jj git push -c @`
@@ -28,8 +43,8 @@ Local operations (commit, rebase, bookmark create, workspace add, etc.) are perm
 
 ## Using Workspaces for nontrivial investigations
 
-If you need to perform a deep dive on a jj repository, do create a
-temporary workspace and perform investigations there. This unblocks
+If you need to perform a deep dive on a jj repository, you SHOULD
+create a temporary workspace and perform investigations there. This unblocks
 the user from working concurrently in his workspace.
 
 All such workspaces you create MUST:
@@ -91,10 +106,10 @@ jj bookmark list         # List bookmarks (alias: jj b l)
 
 jj git fetch             # Fetch from remote (fetches tags too since v0.44)
 jj git clone URL         # Clone Git repo
-# NOTE: jj git push is FORBIDDEN for Claude -- user only
+# NOTE: Claude MUST NOT run jj git push -- user only
 
-jj run CMD -r REVSET     # Run CMD across revisions, rewriting each -- REQUIRES USER APPROVAL (v0.43+)
-jj run CMD -r REVSET --ignore-changes  # Read-only variant, rewrites nothing -- STILL REQUIRES APPROVAL (v0.44+)
+jj run CMD -r REVSET     # Run CMD across revisions, rewriting each -- user approval REQUIRED (v0.43+)
+jj run CMD -r REVSET --ignore-changes  # Read-only variant, rewrites nothing -- user approval still REQUIRED (v0.44+)
 
 jj undo                  # Undo last operation
 jj op log                # Show operation history
@@ -146,14 +161,14 @@ jj rebase -d trunk()          # Rebase current work onto latest trunk
 
 ## Custom Templates Warning
 
-**When parsing jj output, never assume the default template format.** Users configure custom templates that change output format. Instead:
+**When parsing jj output, Claude MUST NOT assume the default template format.** Users configure custom templates that change output format. Instead, Claude SHOULD:
 - Use `-T` to force a known template for structured output (e.g., `jj log --no-graph -r @ -T 'change_id ++ "\n"'`)
 - Use revsets and flags for filtering rather than parsing log output
 - See jj-reference.md "Template Customization" section for details
 
 ## Diff Format: Always `:git`
 
-**Always pass `--git` (equivalent to `--tool=:git`) to any command that prints a diff.** Never rely on `ui.diff-formatter`; users point it at external tools (e.g. difftastic) whose output is not a parseable patch.
+**Claude MUST pass `--git` (equivalent to `--tool=:git`) to any command that prints a diff.** Claude MUST NOT rely on `ui.diff-formatter`; users point it at external tools (e.g. difftastic) whose output is not a parseable patch.
 
 Applies to: `jj diff`, `jj show`, `jj log -p`, `jj evolog -p`, `jj interdiff`, `jj op show -p`, `jj op log -p`, `jj op diff -p`.
 

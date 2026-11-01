@@ -79,7 +79,7 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 
 ### Remote Operations
 
-**All `jj git push` commands are FORBIDDEN for Claude -- user only.**
+**Claude MUST NOT run any `jj git push` command -- user only.**
 
 | Git                           | jj                                          | Notes                                      |
 |-------------------------------|---------------------------------------------|--------------------------------------------|
@@ -253,7 +253,7 @@ jj log -r 'working_copies()'    # Show all workspace @ commits
 cd ../myrepo-test
 jj workspace update-stale        # Sync with latest repo state
 
-# Done with a workspace (deletes ../myrepo-test; confirm with the user first)
+# Done with a workspace (deletes ../myrepo-test; Claude MUST confirm with the user first)
 jj workspace remove test
 
 # List all active workspaces

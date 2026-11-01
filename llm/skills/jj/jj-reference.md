@@ -130,7 +130,7 @@ jj commit --editor            # Force editor even with --message
 Update the change description (commit message). Accepts revsets as positional args (default: `@`).
 
 ```sh
-jj describe                   # Opens $EDITOR (Claude: always use -m instead)
+jj describe                   # Opens $EDITOR (Claude MUST use -m instead)
 jj describe -m "message"      # Set directly (preferred for Claude)
 jj describe -r REV            # Describe a different revision
 jj describe REV1 REV2         # Describe multiple revisions (positional)
@@ -338,7 +338,7 @@ jj fix --all-lines            # Force whole-file (when line-range-args is set, v
 
 Run a command across a set of revisions. Each revision is checked out in an isolated working copy; the command runs; the revision is amended with the result. Descendants are rebased by default (unless `--restore-descendants` is given).
 
-**Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude must obtain explicit user approval before running it (unlike `jj git push` which is unconditionally forbidden, this command requires confirmation first). This applies to `--ignore-changes` too -- it does not rewrite commits, but it still runs an arbitrary command.
+**Usage policy:** `jj run` executes an arbitrary command and rewrites history in bulk. Claude MUST obtain explicit user approval before running it (unlike `jj git push`, which is unconditionally prohibited). This applies to `--ignore-changes` too -- it does not rewrite commits, but it still runs an arbitrary command.
 
 Since v0.44, revisions are processed oldest to newest, and each revision starts only after the previous one has started (guaranteed even with `-j` above 1).
 
@@ -450,7 +450,7 @@ jj git fetch --tracked              # Fetch only tracked bookmarks and tags
 
 Since v0.44, tags are fetched like bookmarks: as `<name>@<remote>`, automatically tracked by a local tag of the same name. The first fetch in an existing repo re-fetches every tag to initialize tracking state. Git's `tagOpt` is ignored -- opt out with `remotes.<name>.fetch-tags = '~*'`.
 
-#### `jj git push` (FORBIDDEN for Claude -- user only)
+#### `jj git push` (Claude MUST NOT run -- user only)
 
 ```sh
 jj git push                          # Push tracking bookmarks/tags in remote_bookmarks()..@
@@ -616,7 +616,7 @@ Key behaviors:
 - The default workspace (from `jj git clone` or `jj git init`) is named `default`
 - `@` always refers to the current workspace's working-copy commit; use `<name>@` to refer to another workspace's working copy
 - Workspaces can become **stale** when another workspace modifies shared state; run `jj workspace update-stale` to sync
-- `jj workspace forget` leaves the directory on disk (since v0.46 it removes the matching Git worktree, if any); `jj workspace remove` deletes the directory and cannot remove the default workspace. Confirm with the user before `remove` -- it destroys untracked and ignored files in that directory
+- `jj workspace forget` leaves the directory on disk (since v0.46 it removes the matching Git worktree, if any); `jj workspace remove` deletes the directory and cannot remove the default workspace. Claude MUST confirm with the user before `remove` -- it destroys untracked and ignored files in that directory
 - Each workspace inherits sparse patterns from the creating workspace by default (override with `--sparse-patterns`)
 - The `working_copies()` revset matches all workspace working-copy commits
 - Since v0.44, `jj workspace list` prints each workspace's root path; customize with `-T` or `templates.workspace_list`. The root is optional (`Option<FsPath>`) -- workspaces created before jj 0.38.0 recorded none, and a recorded path goes stale if the directory moves
