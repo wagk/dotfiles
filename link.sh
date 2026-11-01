@@ -26,4 +26,4 @@ link_each() {
 link_each config/jj/conf.d        "$HOME/.config/jj/conf.d"
 link_each config/fish/functions   "$HOME/.config/fish/functions"
 link_each config/fish/conf.d      "$HOME/.config/fish/conf.d"
-link_each claude/skills           "$HOME/.claude/skills"
+link_each llm/skills              "$HOME/.claude/skills"
