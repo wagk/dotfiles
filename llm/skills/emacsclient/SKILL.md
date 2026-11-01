@@ -1,6 +1,9 @@
 ---
 name: emacsclient
-description: 'Always use emacsclient instead of emacs. This applies to all Emacs operations: user requests, byte compilation, check-parens, running ERT tests, and any other elisp evaluation.'
+description: >
+    Always use emacsclient instead of emacs. This applies to all
+    Emacs operations: user requests, byte compilation, check-parens,
+    running ERT tests, and any other elisp evaluation.
 tools: Bash
 ---
 
