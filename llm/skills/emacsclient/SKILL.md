@@ -55,3 +55,4 @@ operations like byte compilation, syntax checking, or running tests.
 - `--eval` elisp MUST be formatted across multiple lines with proper
   indentation.
 - `emacsclient` commands MUST be run via the Bash tool.
+- Elisp files used for testing SHOULD have a lexical-binding cookie set.
