@@ -275,4 +275,5 @@ When `jj` and `git` share the same repo (default for `jj git clone` and `jj git 
 - After using `git` commands, run any `jj` command to sync
 - Bookmarks map directly to Git branches
 - Since v0.44, `jj git import`/`export` are no-ops here (the sync is automatic and the explicit commands raced); pass `--ignore-working-copy` to force one
+- Since v0.47, `jj describe -r@`, `jj restore --into=@` and similar no longer reset the Git staging area; `jj new @-` still does
 - Since v0.46, additional workspaces are colocated too (as Git worktrees); `jj git colocation status|enable|disable` works per workspace. Requires `git` 2.42.0+

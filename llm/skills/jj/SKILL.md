@@ -196,4 +196,5 @@ Summary-only flags (`-s`, `--stat`, `--name-only`) need no `--git`.
 | Assuming a repeated flag is an error              | Since v0.44 the last occurrence wins, so `jj log -n 5 -n 10` shows 10 and alias defaults are overridable. |
 | Running `jj split PATH` without `-m`              | It opens an editor for the descriptions (one session since v0.46). Pass `-m` to stay non-interactive. |
 | `jj undo` of another workspace's operation        | Since v0.46 it refuses. Use `jj op revert OP_ID`, or `--allow-cross-workspace` with user approval.   |
+| chrono directives in `timestamp.format()`         | Since v0.47 jiff strftime: `%Z` is an abbreviation (`%:z` for offset); `%v`/`%+` removed.             |
 | Using `jj workspace remove` to stop tracking      | Since v0.46 it deletes the workspace directory. Use `jj workspace forget` to keep the files.          |

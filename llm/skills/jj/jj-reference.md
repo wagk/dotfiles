@@ -160,6 +160,8 @@ jj prev                   # Move to parent
 jj prev --edit            # Edit the parent directly
 ```
 
+With several candidates they prompt for the target (Claude cannot answer). Since v0.47 the prompt takes a change ID prefix; the `q` choice was removed (cancel with EOF).
+
 ### Rewriting History
 
 #### `jj squash`
@@ -221,6 +223,8 @@ jj converge --no-interactive       # Use heuristics only; warn and change nothin
 jj converge -r REVSET --no-interactive  # Limit the search space (default: revsets.converge = mutable() & divergent())
 jj converge                        # May prompt for descriptions, parents or author (Claude cannot use)
 ```
+
+Since v0.47 the interactive change prompt takes a change ID prefix; the `q` choice was removed and EOF exits with an error.
 
 Exits successfully when there is no divergence. Review the result with `jj op show -p` and `jj evolog`; revert with `jj undo`.
 
@@ -343,6 +347,8 @@ Run a command across a set of revisions. Each revision is checked out in an isol
 Since v0.44, revisions are processed oldest to newest, and each revision starts only after the previous one has started (guaranteed even with `-j` above 1).
 
 Since v0.45, a nonzero exit stops the run: remaining revisions are not processed (pass `--ignore-errors` to continue).
+
+Since v0.47, conflicts are materialized using `ui.conflict-marker-style` instead of always `snapshot`.
 
 Environment variables set in each invocation: `JJ_CHANGE_ID`, `JJ_COMMIT_ID`, `JJ_WORKSPACE_ROOT`.
 
@@ -499,6 +505,10 @@ jj git export --ignore-working-copy       # Force export past the colocated no-o
 
 Since v0.45, `jj git import` in non-colocated repos no longer imports commits from a detached Git HEAD.
 
+Since v0.47, in non-colocated workspaces:
+- `jj git fetch`/`push` no longer update remote-tracking Git refs; run `jj git export` to write remote bookmarks to Git.
+- `jj git import; jj undo; jj git import` no longer re-imports external changes; run `jj git export` to reflect the undo in Git. `jj git fetch; jj undo; jj git fetch` still works.
+
 #### `jj git colocation`
 
 ```sh
@@ -520,6 +530,7 @@ jj resolve -l                  # List conflicted files (safe -- no editor)
 jj resolve PATH                # Opens external merge tool (Claude cannot use)
 jj resolve --tool :ours        # Accept "ours" side (non-interactive, Claude can use)
 jj resolve --tool :theirs      # Accept "theirs" side (non-interactive, Claude can use)
+jj resolve --tool :editor      # Opens $EDITOR on the conflict markers; handles >2 sides (v0.47+, Claude cannot use)
 ```
 
 Conflict resolution workflow:
@@ -577,6 +588,8 @@ jj file search -p PATTERN --name-only  # Only paths of matching files (v0.44+)
 jj file search -p PATTERN -n  # Prefix each match with its line number (v0.44+)
 jj file search -p 'glob:*foo*'   # Use glob via kind:pattern syntax (v0.41+)
 jj file search -p 'substring:foo' # Substring match via kind:pattern syntax (v0.41+)
+jj file search -p PATTERN --skip-binary     # Skip binary files (v0.47+)
+jj file search -p PATTERN --binary-as-text  # Match and print raw bytes of binary files (v0.47+)
 jj file track PATH            # Start tracking a file
 jj file untrack PATH          # Stop tracking a file
 jj file chmod x PATH          # Set executable bit
@@ -587,7 +600,7 @@ jj file edit PATH -r REV      # Opens $EDITOR on PATH in REV (v0.46+, Claude can
 
 `jj file delete` and `jj file edit` rewrite REV (default `@`) and rebase its descendants; a non-`@` REV needs no checkout; pass `--restore-descendants` to keep descendants' content unchanged. `jj file edit` creates the file if absent and materializes conflict markers if conflicted.
 
-Since v0.44, `jj file search` prints every matched line prefixed by its path (it previously printed only the paths of matching files). Use `--name-only` for the old behavior.
+Since v0.44, `jj file search` prints every matched line prefixed by its path (it previously printed only the paths of matching files). Use `--name-only` for the old behavior. Since v0.47, a file with a null byte in its first 8000 bytes is treated as binary and reported as `Binary file matches: <path>`.
 
 ### Workspaces
 
@@ -621,6 +634,7 @@ Key behaviors:
 - The `working_copies()` revset matches all workspace working-copy commits
 - Since v0.44, `jj workspace list` prints each workspace's root path; customize with `-T` or `templates.workspace_list`. The root is optional (`Option<FsPath>`) -- workspaces created before jj 0.38.0 recorded none, and a recorded path goes stale if the directory moves
 - Since v0.46, `jj workspace list`/`root` show every recorded path, including unreachable ones (`root` warns)
+- Since v0.47, `jj workspace remove` also removes stale workspaces, and `jj workspace add` attributes its operations to the invoking workspace, so `jj undo` there works
 - Since v0.46, non-default workspaces can be colocated through Git worktrees. `jj workspace add` colocates by default when the current workspace is colocated and `git.colocate` is `true`. Requires `git` 2.42.0+ (`git worktree add --orphan`)
 
 ### Tags
@@ -692,6 +706,7 @@ jj config edit --user         # Opens $EDITOR (Claude cannot use)
 jj config edit --repo         # Opens $EDITOR (Claude cannot use)
 jj config path --user         # Show user config file path
 jj config path --repo         # Show repo config file path
+jj config gc                  # Find and optionally delete repo/workspace configs whose paths no longer exist (workspaces since v0.47)
 ```
 
 Since v0.45, `--user` targets the first loaded user config file (e.g. `~/.config/jj/config.toml` or the first file in `conf.d/`) instead of prompting. Use `--file PATH` to target another one; PATH must be a recognized config location (user config, `conf.d/*.toml`, repo/workspace config, or a file loaded with `--config-file`), otherwise jj errors with `is not a valid jj configuration file location`.
@@ -763,6 +778,14 @@ v0.46 template changes:
 - `fill()` takes a named `break_words` parameter to break words longer than the width.
 - `TreeEntry.normal_value()` returns a `TreeValue` with the full object ID (including Git submodule commit IDs).
 
+v0.47 template changes:
+- Top-level `revset(revset: Stringify) -> List<Commit>` evaluates a revset; `Commit.contained_in()` accepts a `Stringify` (was `StringLiteral`), so both take computed strings.
+- `Timestamp.format()` follows [jiff's strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) instead of chrono's. `%v` and `%+` are gone (use `%e-%b-%Y`, `%Y-%m-%dT%H:%M:%S%.3f%:z`); `%Z` prints an abbreviation (use `%:z` for an offset); `%f` prints only needed digits (use `%9f` or `%N` for 9) and `%.f` no longer pads to 3, 6 or 9 digits; `%:::z` includes non-zero offset minutes; `%c`, `%x`, `%r` output changed.
+- `json(timestamp)` prints a UTC offset as `+00:00` instead of `Z`.
+- `.removed_targets()` and `.added_targets()` on bookmarks/tags return `List<Option<Commit>>`; conflicted bookmark/tag lists include absent targets.
+- `TreeEntry.removed_values()`/`.added_values()` return `List<Option<TreeValue>>`; `TreeValue` gained `.object_id()`, `.file_type()`, `.executable()`.
+- `WorkspaceRef.current_workspace() -> Boolean` identifies the current workspace (differs from `self.target().current_working_copy()` when several workspaces share a commit).
+
 An `Option` unwraps implicitly when a method is called on it, so `self.root().relative()` reads fine when a root exists. When it is absent the template does not abort -- it renders `<Error: No FsPath available>` inline for that row. Guard with `if()` or `try()` to substitute your own placeholder:
 
 ```sh
@@ -796,6 +819,7 @@ Other output-affecting config:
 log = "builtin_log()"
 converge = "mutable() & divergent()"  # Default search space for jj converge (v0.45+)
 # git-push = "REVSET"                 # Default targets for jj git push (v0.46+)
+git-sign-on-push = "none()"           # Commits signed by jj git push (v0.47.1+; replaces deprecated git.sign-on-push)
 
 [revset-aliases]
 'trunk()' = 'main@origin'            # What trunk() resolves to
@@ -844,6 +868,8 @@ jj gerrit upload --hashtag a --hashtag b  # Multiple hashtags (v0.41+)
 jj sign -r REV                # Sign a revision
 jj unsign -r REV              # Remove signature
 ```
+
+Since v0.47.1, `revsets.git-sign-on-push` (default `none()`) selects commits `jj git push` signs; the boolean `git.sign-on-push` is deprecated and `true` migrates to `"~signed() & mine()"`. Since v0.47, signing runs in a separate operation before the push, so commits stay signed if the push fails.
 
 ### Utilities
 
@@ -948,6 +974,8 @@ Append `-i` for case-insensitive: `glob-i:"Fix*"`.
 | `before:"date"` | `committer_date(before:"yesterday")` |
 
 Accepts: `2024-02-01`, `2024-02-01T12:00:00-08:00`, `2 days ago`, `yesterday 5pm`.
+
+Since v0.47, local times on a daylight saving transition day use that time's UTC offset; before, the offset at the start of the day was used, so times after the transition were off by an hour.
 
 ## Fileset Reference
 
