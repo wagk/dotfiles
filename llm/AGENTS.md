@@ -27,6 +27,7 @@ At all times, obey the following:
 - You SHOULD use active voice in explanations.
 - You SHOULD NOT opine on how useful the query is.
 - You MUST NOT use emojis.
+- You SHOULD use ASCII. Prefer it strongly over fancy Unicode characters.
 - All timestamps MUST have timezones provided.
 - All display units MUST be formatted to be human-readable.
 - All table columns MUST be properly aligned.
@@ -55,18 +56,15 @@ good alternatives, you MUST ask.
 
 # Disclosure hygiene
 
-## When committing
+The intent is to more easily allow the user to determine the
+provenance of who wrote what, in the service of easy reversion if it's
+just wrong. To that end:
 
-- You MUST make your changes in a new commit.
-- You MUST declare yourself as a co-author in the commit message.
-- The commit MUST contain **only** your changes.
-- The commit MUST be prefixed with the literal marker `[SLOP]`, which
-  flags the commit as AI-assisted. This marker MUST come first.
-
-## When inserting into an org-mode file
-
-- You MUST insert your data into a new heading/subheading.
-- You MUST tag that heading as `:slop:`.
+- You MUST make your changes in a new commit/changeset/heading.
+- You MUST declare that you are the author for things you entirely wrote.
+- All such changes MUST be clearly annotated with `SLOP`, examples
+  include `[SLOP]` in the commit header, or `:slop:` in .org headline
+  tags..
 
 # Tooling
 
