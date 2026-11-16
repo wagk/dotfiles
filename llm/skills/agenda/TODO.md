@@ -1,44 +1,58 @@
 # Agenda skill
 
 Pluggable sources (MCP tool, shell/API, subagent prompt) write into a
-store; a separate optional sink step updates TODO.org or other files.
-The skill never edits target files directly.
+store; a separate optional sink step updates TODO.org or other files
+(see Open: Sink). The skill never edits target files directly.
 
 Decided so far:
-- Store is plain text files. Unclear if it should be versioned (but if
-  so it should use jj); one commit per run, after all sources
-  finish (concurrent jj commits untested, so avoided).
-- Full history kept as snapshots; deltas computed later, granularity TBD.
-- Verification: integrity (schema/well-formedness) and provenance
-  (source, query, fetch time, raw response) are built in. Re-checking
-  against the live source is a separate manual command that only reports.
+- Store is plain text files.
 - Runs: manual or scheduled.
-- Topic files are authoritative; shallow items are inlined into the run
-  file and get no topic file.
-- Layout leaning source-first so sources can run in parallel:
-  =store/<source>/YYYY/MM/<UTC timestamp>.org= and
-  =store/<source>/topics/<id>.org=
+- Scripts are Rust single-file scripts run with `cargo +nightly -Zscript`;
+  dependencies and `package.edition` pinned in the `---cargo` frontmatter.
+- Verification: integrity (schema/well-formedness) and provenance
+  (source URI incl. query, fetch window, `run_id` timestamp) are built in (`validate.rs`, run records).
+  Re-checking against the live source is a separate manual command that
+  only reports (not yet in the design below).
+- One store file per run per source; sources run in parallel.
+- A week (or any) view is a read over a window (`summarize` mode).
+- A new source is a connector directory (see Connectors).
 
 
 Open:
-- Perhaps a Rust CLI that spins up a service that manages the store.
-- Topic seen by several sources (e.g. a Jira ticket also mentioned in
-  Slack): per-source topic files, or one shared topic file?
-- Who decides shallow vs deep (source, fixed rule, or config), and how a
-  shallow item gets promoted later.
-- One file per run vs one per day.
-- How a week view is produced now that weeks are not in the tree.
-- What authoring a new source looks like (script, prompt file, config
-  entry).
+- Perhaps a Rust CLI that spins up a service that manages the store,
+  instead of per-invocation scripts.
+- History: full snapshots with deltas computed later (granularity TBD),
+  or only deltas since the watermark (design: Goal, Datastore)?
+- Format: `.org`, or `.jsonl`/`.json` (design: Datastore)?
+- Layout: source-first
+  =store/<source>/YYYY/MM/<UTC timestamp>.org=, or date-first
+  =changes/YYYY/MM/DD/<run_id>--<enc-id>.jsonl= (design: Datastore)?
+- Topics: authoritative topic files (=store/<source>/topics/<id>.org=),
+  shallow items inlined into the run file with no topic file; the design
+  has no topics. If kept:
+  - Topic seen by several sources (e.g. a Jira ticket also mentioned in
+    Slack): per-source topic files, or one shared topic file?
+  - Who decides shallow vs deep (source, fixed rule, or config), and how
+    a shallow item gets promoted later.
+- Versioning: jj with one commit per run, after all sources finish
+  (concurrent jj commits untested, so avoided), or immutable unversioned
+  files (design: Datastore)?
+- Provenance: keep the raw response, or a connector-defined `payload`
+  subset (design: Volume, ~20 KB per Jira issue)?
+- Sink: optional step of this skill, or a separate consumer skill
+  (design: Goal)?
+- Rust crates for JSON Schema and YAML in `validate.rs`.
+- `validate.rs` canonicalization MUST reproduce the `canon.py` results
+  (Python probe) in Canonical form.
 
 
 Future features:
 - Compaction? plain text stores are nice but also unclear if it's
 
 
-# [SLOP] change-feed design (copied from claudefiles/.claude/specs/2026-11-13-change-feed-design.md)
+# [SLOP] agenda design (adapted from claudefiles/.claude/specs/2026-11-13-change-feed-design.md)
 
-## `change-feed` skill — design
+## `agenda` skill — design
 
 Status: draft, awaiting approval. Date: 2026-11-13 (UTC).
 
@@ -47,25 +61,25 @@ Status: draft, awaiting approval. Date: 2026-11-13 (UTC).
 Download changes since the last run from user-chosen sources into a local
 store of plain-text files. In v1 every source is fetched by a **subagent**
 following the instructions of its **connector**. A single script,
-`validate.py`, checks inputs and outputs. It never fetches or writes
+`validate.rs`, checks inputs and outputs. It never fetches or writes
 store data. Summarizing a window is a read over the store.
 
 Out of scope: reconciliation with `~/TODO.org` or any planner (left to a
-consumer skill).
+consumer skill; see Open: Sink).
 
 ## Parameters
 
 | Parameter | Default                              | Notes                                            |
-|-----------|--------------------------------------|--------------------------------------------------|
-| `config`  | `~/.config/change-feed/config.yaml`  | Owned by the user, defined elsewhere; read-only. |
-| `store`   | `~/.local/share/change-feed/`        | Directory; created on first run.                 |
+| --------- | ------------------------------------ | ------------------------------------------------ |
+| `config`  | `~/.config/agenda/config.yaml`       | Owned by the user, defined elsewhere; read-only. |
+| `store`   | `~/.local/share/agenda/`             | Directory; created on first run.                 |
 | `only`    | all sources                          | Source URI(s) or connector name(s) to refresh.   |
 | `since`   | per-source watermark, else now - 24h | Override, ISO 8601 with timezone.                |
 
 ## Collect flow
 
 1. **Main agent**
-   - Runs `validate.py config`. On failure, stop and print the errors.
+   - Runs `validate.rs config`. On failure, stop and print the errors.
    - Computes each selected source's `since` (watermark, below).
    - Generates one `run_id` (UTC timestamp).
 2. **One subagent per source, in parallel.** Each:
@@ -73,14 +87,14 @@ consumer skill).
    - fetches using the tools it names;
    - writes records to `<store>/.staging/<run_id>/<enc-id>.jsonl`.
 3. **The same subagent then checks and moves its file:**
-   - It runs `validate.py records <file> --source <uri> --since .. --until ..`.
+   - It runs `validate.rs records <file> --source <uri> --since .. --until ..`.
    - **Pass:** `mv` the file to `<store>/changes/YYYY/MM/DD/<run_id>--<enc-id>.jsonl`, then write the run record (`status: ok`).
    - **Fail:** delete the staging file, then write the run record with `status: failed` and the validator output as `error`.
-   - Either way, the run record goes to `<store>/runs/YYYY/MM/DD/<run_id>--<enc-id>.json` and is checked with `validate.py run`.
+   - Either way, the run record goes to `<store>/runs/YYYY/MM/DD/<run_id>--<enc-id>.json` and is checked with `validate.rs run`.
 4. **Main agent** prints `source | since | until | records | ignored | status`
    from this run's run records using `jq`.
 
-`<enc-id>` is `quote(source_id, safe="")`. Staging lives inside the store,
+`<enc-id>` is `source_id` percent-encoded as in Canonical form. Staging lives inside the store,
 so `mv` is a same-filesystem `rename` and therefore atomic.
 
 ## Connectors
@@ -90,7 +104,7 @@ so `mv` is a same-filesystem `rename` and therefore atomic.
 Connectors are loaded from, in order:
 
 1. `<skill>/connectors/<name>/` (built-in)
-2. `~/.config/change-feed/connectors/<name>/` (user)
+2. `~/.config/agenda/connectors/<name>/` (user)
 
 A name present in both is a hard error. To change a built-in connector
 without editing the skill, copy it under a new name. Run records log the
@@ -98,7 +112,7 @@ resolved connector path and version.
 
 ### Connector API (specified in `references/connector-api.md`)
 
-A normative specification using BCP 14 key words. `validate.py
+A normative specification using BCP 14 key words. `validate.rs
 connectors` checks every loaded connector against it. A connector is one
 directory:
 
@@ -126,7 +140,7 @@ selectors:
 - `identity`: params that form the source ID. All other declared params
   are options.
 - `windowed: false`: the upstream has no time filter (e.g. GitLab
-  `/todos`), so `validate.py records` does not require `at` to lie
+  `/todos`), so `validate.rs records` does not require `at` to lie
   within `[since, until]`.
 
 The `CONNECTOR.md` body MUST specify, for each selector:
@@ -147,7 +161,7 @@ tools. Enforcing it would need one agent type per connector.
 ### Built-in connectors
 
 | Connector    | Fetch via                     | Notes                                                                                                             |
-|--------------|-------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| ------------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `jira`       | `bin/jira-search` (REST)      | `GET /rest/api/2/search`, `expand=changelog`, `fields=status,comment`. MCP `jira-search` once its `401` is fixed. |
 | `confluence` | MCP `confluence-search`       | CQL `lastModified >= <since>`.                                                                                    |
 | `gitlab`     | `glab api --paginate`         | Project MRs/commits/pipelines, `me` (`/events`), `todos` (`/todos`).                                              |
@@ -164,8 +178,8 @@ loader, against `GET /rest/api/2/search?jql=key = PROJ-123&fields=status,updated
   connector MUST fall back to a paged `/rest/api/2/issue/<key>?expand=changelog`
   when `total > len`. A larger issue was not tested.
 - `search_jira.py` (jira skill) hardcodes `expand=names,schema`, so it
-  cannot fetch the changelog. Hence `bin/jira-search`, the probe turned
-  into a helper script.
+  cannot fetch the changelog. Hence `bin/jira-search`, the probe rewritten
+  as a Rust `-Zscript` helper.
 - By default `payload` holds only the matching history entry or comment;
   `details=true` keeps comment bodies and full changelog items.
 
@@ -174,7 +188,7 @@ loader, against `GET /rest/api/2/search?jql=key = PROJ-123&fields=status,updated
 2026-11-11T00:00:00Z):
 
 | Endpoint                                      | n  | mean B | max B | Server filter honoured |
-|-----------------------------------------------|----|--------|-------|------------------------|
+| --------------------------------------------- | -- | ------ | ----- | ---------------------- |
 | `/todos?state=pending`                        | 82 | 4700   | 6341  | none (no time filter)  |
 | `/events?after=2026-11-06`                    | 30 | 1121   | 2745  | n/a (date granularity) |
 | `/projects/:id/merge_requests?updated_after=` | 5  | 3487   | 4678  | yes, 0 older rows      |
@@ -195,11 +209,11 @@ used in v1, but it is a route to deterministic MCP fetching later.
 
 ## Config file
 
-Every source is a URI under the custom scheme `change-feed` (scheme as
+Every source is a URI under the custom scheme `agenda` (scheme as
 defined in RFC 3986 §3.1, https://www.rfc-editor.org/rfc/rfc3986#section-3.1):
 
 ```
-change-feed://<connector>/<selector>[/<value>][?<params>]
+agenda://<connector>/<selector>[/<value>][?<params>]
 ```
 
 - **connector** (authority): which connector handles the source.
@@ -217,15 +231,16 @@ Two entries with the same source ID is a validation error.
 
 - Scheme and connector are lowercase.
 - Every path segment and param key/value is encoded with
-  `quote(x, safe="")`: a space is `%20`, never `+`.
+  every byte outside the RFC 3986 unreserved set (`A-Za-z0-9-._~`)
+  percent-encoded: a space is `%20`, never `+`.
 - Params are sorted by key. No fragment.
 
-`validate.py config` re-serializes each entry and rejects it unless the
+`validate.rs config` re-serializes each entry and rejects it unless the
 result is byte-identical. It prints the canonical form or the reason, plus
 the decoded entry. Verified with `${TMPDIR:-~/tmp}/dsc-probe/canon.py`:
 
 | Input                     | Result                                   |
-|---------------------------|------------------------------------------|
+| ------------------------- | ---------------------------------------- |
 | raw spaces in `q`         | rejected, canonical form printed         |
 | raw `&` (`"R&D"`)         | rejected, `bad query field: 'D%22'`      |
 | raw `#` (`"C#"`)          | rejected, fragment not allowed           |
@@ -233,28 +248,28 @@ the decoded entry. Verified with `${TMPDIR:-~/tmp}/dsc-probe/canon.py`:
 | unsorted parameters       | rejected, canonical form printed         |
 | GitLab project path, `me` | accepted                                 |
 
-`validate.py uri` prints a canonical URI from parts, using the same code
+`validate.rs uri` prints a canonical URI from parts, using the same code
 the validator uses:
 
 ```
-$ validate.py uri jira jql q='project = PROJ AND text ~ "R&D"' details=true
-change-feed://jira/jql?details=true&q=project%20%3D%20PROJ%20AND%20text%20~%20%22R%26D%22
+$ validate.rs uri jira jql q='project = PROJ AND text ~ "R&D"' details=true
+agenda://jira/jql?details=true&q=project%20%3D%20PROJ%20AND%20text%20~%20%22R%26D%22
 ```
 
 ### URIs per built-in connector
 
-| URI                                                          | Identity params | Options                                         |
-|--------------------------------------------------------------|-----------------|-------------------------------------------------|
-| `change-feed://jira/me`                                      |                 | `details`                                       |
-| `change-feed://jira/issue/<KEY>`                             |                 | `details`                                       |
-| `change-feed://jira/jql?q=<JQL>`                             | `q`             | `details`                                       |
-| `change-feed://confluence/me`                                |                 |                                                 |
-| `change-feed://confluence/page/<id>`                         |                 | `descendants`                                   |
-| `change-feed://confluence/space/<KEY>`                       |                 |                                                 |
-| `change-feed://gitlab/me`                                    |                 | `ignore_ref`, `ignore_project` (repeatable)     |
-| `change-feed://gitlab/todos`                                 |                 |                                                 |
-| `change-feed://gitlab/project/<path>`                        |                 | `track` (comma list; default all three streams) |
-| `change-feed://agent/<name>?prompt_file=<path>&tools=<list>` | `prompt_file`   | `tools`                                         |
+| URI                                                     | Identity params | Options                                         |
+| ------------------------------------------------------- | --------------- | ----------------------------------------------- |
+| `agenda://jira/me`                                      |                 | `details`                                       |
+| `agenda://jira/issue/<KEY>`                             |                 | `details`                                       |
+| `agenda://jira/jql?q=<JQL>`                             | `q`             | `details`                                       |
+| `agenda://confluence/me`                                |                 |                                                 |
+| `agenda://confluence/page/<id>`                         |                 | `descendants`                                   |
+| `agenda://confluence/space/<KEY>`                       |                 |                                                 |
+| `agenda://gitlab/me`                                    |                 | `ignore_ref`, `ignore_project` (repeatable)     |
+| `agenda://gitlab/todos`                                 |                 |                                                 |
+| `agenda://gitlab/project/<path>`                        |                 | `track` (comma list; default all three streams) |
+| `agenda://agent/<name>?prompt_file=<path>&tools=<list>` | `prompt_file`   | `tools`                                         |
 
 Agent prompts live in files, because multi-line prompts don't fit in a
 URI. `{since}`/`{until}` placeholders in the prompt file are substituted
@@ -262,43 +277,48 @@ at run time.
 
 ### Sample `config.yaml`
 
-Generate each line with `validate.py uri ...`; check the file with
-`validate.py config`. Placeholders are in `<angle brackets>`. All lines
+Generate each line with `validate.rs uri ...`; check the file with
+`validate.rs config`. Placeholders are in `<angle brackets>`. All lines
 without placeholders pass `canon.py`.
 
 ```yaml
-# ~/.config/change-feed/config.yaml
+# ~/.config/agenda/config.yaml
 sources:
   # me-centric
-  - change-feed://jira/me
-  - change-feed://confluence/me
-  - change-feed://gitlab/me?ignore_project=<backup%2Frepo%2Fpath>&ignore_ref=master   # backup script pushes
-  - change-feed://gitlab/todos
+  - agenda://jira/me
+  - agenda://confluence/me
+  - agenda://gitlab/me?ignore_project=<backup%2Frepo%2Fpath>&ignore_ref=master   # backup script pushes
+  - agenda://gitlab/todos
 
   # GitLab projects
-  - change-feed://gitlab/project/group/subgroup/project
-  - change-feed://gitlab/project/<group/other-project>?track=merge_requests
+  - agenda://gitlab/project/group/subgroup/project
+  - agenda://gitlab/project/<group/other-project>?track=merge_requests
 
   # Jira
-  - change-feed://jira/issue/PROJ-123?details=true
-  - change-feed://jira/jql?q=project%20%3D%20PROJ%20AND%20component%20%3D%20Backend
+  - agenda://jira/issue/PROJ-123?details=true
+  - agenda://jira/jql?q=project%20%3D%20PROJ%20AND%20component%20%3D%20Backend
 
   # Confluence
-  - change-feed://confluence/page/<page-id>?descendants=true
-  - change-feed://confluence/space/SPACE
+  - agenda://confluence/page/<page-id>?descendants=true
+  - agenda://confluence/space/SPACE
 
   # Agent
-  - change-feed://agent/team-decisions?prompt_file=~%2F.config%2Fchange-feed%2Fprompts%2Fteam-decisions.md&tools=mcp__confluence__confluence-search%2Cmcp__confluence__confluence-get-page
+  - agenda://agent/team-decisions?prompt_file=~%2F.config%2Fagenda%2Fprompts%2Fteam-decisions.md&tools=mcp__confluence__confluence-search%2Cmcp__confluence__confluence-get-page
 ```
 
-## `validate.py`
+## `validate.rs`
 
 The only script. It reads and checks, and never fetches or writes store
-data. Its dependencies (`jsonschema`, `pyyaml`) are declared as PEP 723
-inline deps, and it runs via `uv run`. It exits non-zero on any failure.
+data. It is a Rust single-file script run with `cargo +nightly -Zscript`;
+its dependencies (JSON Schema and YAML crates, choice open) and
+`package.edition` are pinned in the `---cargo` frontmatter. It is
+executable with shebang `#!/usr/bin/env -S cargo +nightly -Zscript`,
+needs a nightly toolchain, and compiles on first run. Connectors with a
+Rust `bin/` helper list `cargo` in `requires`. It exits non-zero on any
+failure.
 
 | Subcommand                                      | Checks                                                                                                                                                                                    |
-|-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `config [--config P]`                           | Each entry is canonical, has a known connector and selector, passes `source.schema.json`, and has no duplicate source ID. Prints entries decoded.                                         |
 | `connectors`                                    | Frontmatter fields, `api` version, `requires` present, `source.schema.json` is valid JSON Schema, no name collisions.                                                                     |
 | `records <file> --source U --since T --until T` | Every line passes `record.schema.json`; `source` = U; `kind` is in the connector's `kinds`; `at` is within the window if `windowed`; `url` is present; no duplicate keys within the file. |
@@ -313,7 +333,7 @@ SQLite locking problem on NFS. Files sit in daily directories by **fetch
 date (UTC)**, so they can be compressed or deleted by date.
 
 ```
-~/.local/share/change-feed/
+~/.local/share/agenda/
   .staging/<run_id>/<enc-id>.jsonl                  # in flight; safe to delete when no run is active
   changes/2026/11/13/<run_id>--<enc-id>.jsonl       # change records, one file per source per run
   runs/2026/11/13/<run_id>--<enc-id>.json           # run record; completion marker
@@ -322,7 +342,7 @@ date (UTC)**, so they can be compressed or deleted by date.
 Change record (one line):
 
 ```json
-{"source":"change-feed://jira/issue/PROJ-123","connector":"jira","connector_version":1,
+{"source":"agenda://jira/issue/PROJ-123","connector":"jira","connector_version":1,
  "item_id":"PROJ-123","kind":"status_changed","at":"2026-11-12T10:30:47Z",
  "actor":"...","title":"...","url":"...","run_id":"2026-11-13T09:12:04Z",
  "payload":{...connector-defined subset of upstream JSON...}}
@@ -331,7 +351,7 @@ Change record (one line):
 Run record:
 
 ```json
-{"run_id":"2026-11-13T09:12:04Z","source":"change-feed://jira/issue/PROJ-123",
+{"run_id":"2026-11-13T09:12:04Z","source":"agenda://jira/issue/PROJ-123",
  "connector":"jira","connector_version":1,"connector_path":"...",
  "since":"...","until":"...","upstream_total":12,"records":9,"ignored":3,
  "status":"ok","error":null,"changes_file":"changes/2026/11/13/....jsonl"}
@@ -353,7 +373,7 @@ Rules:
 - **Dedup at read time**, by key `(connector, item_id, kind, at)`.
   Overlapping windows and `windowed: false` sources produce duplicates
   across files, and readers collapse them (`jq -s 'unique_by([.connector,.item_id,.kind,.at])'`).
-  `validate.py records` only rejects duplicates within a single file.
+  `validate.rs records` only rejects duplicates within a single file.
 - **Count check.** `records + ignored` MUST equal `upstream_total` when
   the upstream reports a total. The subagent sets `status: failed` on a
   mismatch.
@@ -378,7 +398,7 @@ All records are produced by subagents.
 - **What depends on the model:** which calls are made, how fields are
   mapped, and whether every upstream item is transcribed.
 - **Mitigations:**
-  - `validate.py records`/`run`: schema, window, kinds, required `url`,
+  - `validate.rs records`/`run`: schema, window, kinds, required `url`,
     and line count;
   - the `upstream_total` check;
   - connector instructions that name exact calls and field mappings.
@@ -396,9 +416,9 @@ All records are produced by subagents.
 ## Layout
 
 ```
-skills/change-feed/
+skills/agenda/
   SKILL.md                         # modes, collect flow, subagent prompt template
-  scripts/validate.py              # PEP 723 deps: jsonschema, pyyaml
+  scripts/validate.rs              # cargo -Zscript; deps in ---cargo frontmatter
   connectors/jira/{CONNECTOR.md,source.schema.json,bin/jira-search}
   connectors/{confluence,gitlab,agent}/{CONNECTOR.md,source.schema.json}
   references/connector-api.md      # normative connector API
