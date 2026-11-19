@@ -43,8 +43,16 @@ program (like `python`) and use the result it returns.
 
 When a command contains a loop, heredoc, inline interpreter code
 (e.g. `python -c`), or more than one pipeline, you MUST first write it
-to a file under `${TMPDIR:-$HOME/tmp}` (never inside the repository) and
-then execute that file.
+to a file under the session scratch directory (never inside the
+repository) and then execute that file.
+
+Throwaway files (scripts, test data, backups) MUST live in a
+per-session scratch directory, `${TMPDIR:-$HOME/tmp}/agent-<session-id>/`,
+created on first use. `<session-id>` identifies the current agent
+session, as defined by agent-specific instructions; use `nosession` if
+none is available. Globs and loops MUST stay inside it, so that a
+runaway command cannot touch other sessions' or the user's files in
+`${TMPDIR:-$HOME/tmp}`.
 
 Throwaway boilerplate scripts SHOULD be designed in a way that fails
 fast, loudly, informatively, and with guards against
