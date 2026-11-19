@@ -55,4 +55,12 @@ operations like byte compilation, syntax checking, or running tests.
 - `--eval` elisp MUST be formatted across multiple lines with proper
   indentation.
 - `emacsclient` commands MUST be run via the Bash tool.
-- Elisp files used for testing SHOULD have a lexical-binding cookie set.
+- Elisp files used for testing MUST start with
+  `;;; -*- lexical-binding: t -*-`. Loading one without it pops up a
+  `*Warnings*` window in the user's session.
+- Evaluation SHOULD NOT disturb the user's session: no `*Warnings*` or
+  other pop-up buffers, no `display-buffer`/`pop-to-buffer` side
+  effects, and no minibuffer prompts (`read-string`, `y-or-n-p`,
+  `completing-read`, ...). Stub prompting functions with `cl-letf` when
+  testing code that prompts. Prefer reading forms and `(eval FORM t)`
+  over `load-file`.
