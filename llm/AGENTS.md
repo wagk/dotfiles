@@ -103,11 +103,20 @@ rather than using `grep`, `awk`, or `sed` to parse it. Use the `jq`
 skill for reference on syntax and patterns. The `jq` skill also
 supports other formats like YAML.
 
-# The sanity checker agent
+# Review agents
 
 After implementing a feature touching more than one file or more than
-~20 lines, you MUST launch the sanity-checker agent to verify the work
-done.
+~20 lines, you MUST launch the sanity-checker and devils-advocate
+agents in parallel. The sanity-checker verifies the work done; the
+devils-advocate states the intent it infers, then puts its single
+strongest argument against it (or that intent) as one question. You
+MUST give the devils-advocate project context (goals, non-goals,
+users, constraints, prior decisions), not only code. Its
+audience is the user: you MUST relay its report to the user verbatim,
+and MUST NOT rebut, summarize, or comment on it. The devils-advocate
+is for the user's own work only (including work you did for them):
+you MUST NOT launch it on other people's work, such as a colleague's
+PR (pull request) or MR (merge request) under review.
 
 # Projects
 
