@@ -12,7 +12,8 @@ description: |
 
     Only for the user's own work (including work done for them by an
     agent). Never launch it on other people's work, such as a
-    colleague's pull request under review.
+    colleague's pull request under review, unless the user explicitly
+    triggers it.
 
     Launch in parallel with the `sanity-checker` agent, on the same
     trigger. The sanity-checker judges how well the change was made;

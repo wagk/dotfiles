@@ -1,6 +1,14 @@
 ---
 name: jq
-description: Use when processing, querying, or transforming JSON, YAML, XML, or TOML data with jq, yq, xq, or tomlq — including piping CLI tool output (curl, kubectl, aws, gcloud, gh, podman, etc.) through jq, parsing API responses, reading Kubernetes manifests or Cargo.toml or pyproject.toml, extracting fields from any JSON-like query interface, or converting between these formats. TRIGGER when the task involves filtering, reshaping, or extracting data from JSON, YAML, XML, or TOML regardless of the source.
+description: |
+  Use when processing, querying, or transforming JSON, YAML, XML, or
+  TOML data with jq, yq, xq, or tomlq — including piping CLI tool
+  output (curl, kubectl, aws, gcloud, gh, podman, etc.) through jq,
+  parsing API responses, reading Kubernetes manifests or Cargo.toml or
+  pyproject.toml, extracting fields from any JSON-like query
+  interface, or converting between these formats. TRIGGER when the
+  task involves filtering, reshaping, or extracting data from JSON,
+  YAML, XML, or TOML regardless of the source.
 ---
 
 # Using jq
