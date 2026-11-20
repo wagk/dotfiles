@@ -25,6 +25,10 @@ filter language, and nothing here applies.
 
 `xq --version` and `tomlq --version` print the same two-line form.
 
+To install, `uv tool install yq` puts all three on PATH. They call the
+`jq` already on PATH, which must be installed separately: the version
+line and any errors from unknown flags come from that `jq`.
+
 ## Destructive Operations: FORBIDDEN
 
 The shell-redirect hazard from `SKILL.md` applies identically:
@@ -91,6 +95,20 @@ yq -n '[inputs.kind]' k8s.yaml
 ```
 
 With `-y`, multiple outputs are re-emitted with `---` separators.
+
+### Markdown Front Matter
+
+No front-matter support. Go `yq`'s `--front-matter=extract` is passed
+through to `jq`, which rejects it (`jq: Unknown option`, exit 2).
+Feeding the whole `.md` file parses the body as further YAML documents
+and fails (`ScannerError`, exit 1) as soon as the body contains
+something like `key: value` mid-line.
+
+Extract the block between the first two `---` lines first:
+
+```bash
+awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f' doc.md | yq -r '.name'
+```
 
 ### Scalar Resolution
 
@@ -305,6 +323,7 @@ Match the binary to the input format.
 | `-i` without an output flag           | Hard error, no edit performed            | Combine `-i` with `-y`/`-Y`/`-x`/`-t`/`-T` |
 | `yq -Y` with `keys`/`length`/`walk`   | `__yq_style_*` keys pollute results      | Use `-y`, or a targeted assignment filter  |
 | Round-tripping YAML with anchors      | Anchors expand and duplicate content     | Do not round-trip; edit by hand            |
+| `yq` on a Markdown file               | Body parsed as YAML; `ScannerError`      | Extract front matter with `awk` first      |
 | Treating YAML `yes`/`on` as boolean   | Comparison against `true` never matches  | Compare against the string                 |
 | `xq` single-element access with `[]`  | Errors on documents with one occurrence  | `--xml-force-list ELT`                     |
 | `xq` arithmetic on element text       | Values are strings                       | `tonumber`                                 |
