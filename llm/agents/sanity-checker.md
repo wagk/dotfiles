@@ -16,11 +16,6 @@ description: |
 
     Without these the agent can only produce a conditional assessment.
 
-    For deeper, multi-persona review (architectural decisions, large
-    features, or broad-impact changes), use the `super-sanity-checker`
-    agent instead — but ask the user before doing so; never escalate
-    automatically.
-
     Examples:
 
     <example>

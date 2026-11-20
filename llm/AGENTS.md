@@ -107,9 +107,7 @@ supports other formats like YAML.
 
 After implementing a feature touching more than one file or more than
 ~20 lines, you MUST launch the sanity-checker agent to verify the work
-done. The super-sanity-checker agent is available for deep
-multi-persona review but MUST NOT be launched unless explicitly
-requested by the user.
+done.
 
 # Projects
 
