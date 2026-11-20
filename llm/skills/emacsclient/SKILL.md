@@ -47,20 +47,22 @@ operations like byte compilation, syntax checking, or running tests.
 
 ## Rules
 
-- You MUST use `emacsclient`; you MUST NOT use `emacs` or
-  `emacs --batch`.
+- You MUST use `emacsclient`; you MUST NOT use `emacs` or `emacs
+  --batch`.
 - You MUST pass `--no-wait` when opening files so the command returns
   immediately.
 - You MUST pass `--eval` when evaluating elisp.
 - `--eval` elisp MUST be formatted across multiple lines with proper
   indentation.
 - `emacsclient` commands MUST be run via the Bash tool.
-- Elisp files used for testing MUST start with
-  `;;; -*- lexical-binding: t -*-`. Loading one without it pops up a
+- Elisp files used for testing MUST start with `;;; -*-
+  lexical-binding: t -*-`. Loading one without it pops up a
   `*Warnings*` window in the user's session.
 - Evaluation SHOULD NOT disturb the user's session: no `*Warnings*` or
   other pop-up buffers, no `display-buffer`/`pop-to-buffer` side
   effects, and no minibuffer prompts (`read-string`, `y-or-n-p`,
-  `completing-read`, ...). Stub prompting functions with `cl-letf` when
-  testing code that prompts. Prefer reading forms and `(eval FORM t)`
-  over `load-file`.
+  `completing-read`, ...). Stub prompting functions with `cl-letf`
+  when testing code that prompts. Prefer reading forms and `(eval FORM
+  t)` over `load-file`. If editing a buffer is required, it is
+  RECOMMENDED to use the `clone-indirect-buffer` and
+  `edit-indirect-buffer` commands.
