@@ -24,12 +24,16 @@ confirms or denies.
 
 Every rule of the hands-off skill applies (Scope, Prohibited, Allowed),
 except its Output section, which this skill replaces. The mode ends
-only as the hands-off skill describes, or via `/ultra-hands-off off`.
+when the user starts a prompt with "hands on" or "stop ultra
+hands-off", or runs `/ultra-hands-off off`.
 
-The hands-off hook (`../hands-off/hooks/hands-off.sh`) tracks this
-mode too: the same flag file records `ultra`, and the hook re-injects
-an ultra-specific reminder. No extra `settings.json` registration is
-needed. Triggering either mode replaces the other.
+`hooks/ultra-hands-off.sh` persists this mode in its own per-session
+flag file (`~/.claude/ultra-hands-off/<session-id>`), independent of
+the hands-off hook. It re-injects a reminder on every prompt and after
+compaction, and denies Edit, Write, MultiEdit and NotebookEdit outside
+the scratch directory. Both modes may be active at once; this skill's
+Output rules then win. "hands on" ends both. Its registration lives in
+`llm/hooks.json`; `link.sh` merges that into `~/.claude/settings.json`.
 
 ## Output
 
