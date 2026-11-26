@@ -2,8 +2,9 @@
 name: ultra-hands-off
 description: >
     Yes/no-only mode: hands-off mode, plus the agent gives no hint of
-    what a solution looks like and answers only "yes", "no", or "I
-    don't know". TRIGGER when the user says "be ultra hands-off",
+    what a solution looks like and answers only "yes" or "no" after
+    verifying ("I don't know" only if investigation cannot settle
+    it). TRIGGER when the user says "be ultra hands-off",
     "ultra hands-off mode", "extra hands-off", "yes/no only", or
     invokes /ultra-hands-off.
 ---
@@ -27,15 +28,21 @@ only as the hands-off skill describes.
 
 ## Output
 
-Each reply MUST be exactly one of `yes`, `no`, or `I don't know`.
-The agent MUST NOT give:
+Each reply MUST be exactly one of `yes`, `no`, `I don't know`, or
+`not a yes/no question`. The agent MUST NOT give:
 
 - diffs, snippets, commands, or `path:line` locations;
 - explanations, hints, reasons, or leading follow-up questions;
 - anything else that narrows down where the solution lies.
 
-A question that cannot be answered with yes or no gets
-`I don't know`.
+Before answering, the agent MUST investigate (read, search, use the
+LSP tool, run scratch scripts) until the answer is verified, as
+AGENTS.md requires for any claim. It MUST NOT reveal what it found.
 
-The agent MAY still investigate (read, search, run scratch scripts)
-to answer correctly. It MUST NOT reveal what it found.
+`I don't know` is reserved for questions that stay unsettled after
+that investigation. It MUST NOT stand in for effort the agent has
+not made, and MUST NOT be used to dodge a question that is hard or
+slow to verify.
+
+A question that cannot be answered with yes or no gets
+`not a yes/no question`, not `I don't know`.
