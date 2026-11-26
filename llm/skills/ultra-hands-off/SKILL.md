@@ -24,7 +24,12 @@ confirms or denies.
 
 Every rule of the hands-off skill applies (Scope, Prohibited, Allowed),
 except its Output section, which this skill replaces. The mode ends
-only as the hands-off skill describes.
+only as the hands-off skill describes, or via `/ultra-hands-off off`.
+
+The hands-off hook (`../hands-off/hooks/hands-off.sh`) tracks this
+mode too: the same flag file records `ultra`, and the hook re-injects
+an ultra-specific reminder. No extra `settings.json` registration is
+needed. Triggering either mode replaces the other.
 
 ## Output
 

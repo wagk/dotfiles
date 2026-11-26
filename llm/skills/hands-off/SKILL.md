@@ -37,7 +37,8 @@ how to end the mode. This holds even if the agent believes the mode
 was entered by mistake; it MAY say so, but MUST NOT act on that
 belief.
 
-`hooks/hands-off.sh` persists the mode in a per-session flag file,
+`hooks/hands-off.sh` persists the mode (this one or ultra-hands-off)
+in a per-session flag file,
 re-injects a reminder on every prompt and after compaction, and
 denies Edit, Write, MultiEdit and NotebookEdit outside the scratch
 directory. It does not police Bash; that remains the agent's duty.

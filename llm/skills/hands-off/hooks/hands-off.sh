@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Claude Code hook that keeps hands-off mode active once triggered.
-# One script handles every event; register it for UserPromptSubmit,
-# SessionStart and PreToolUse (matcher Edit|Write|MultiEdit|NotebookEdit).
+# Claude Code hook that keeps hands-off (or ultra-hands-off) mode active
+# once triggered. One script handles every event; register it for
+# UserPromptSubmit, SessionStart and PreToolUse (matcher
+# Edit|Write|MultiEdit|NotebookEdit).
 #
-# State is a per-session flag file, so the mode survives compaction and
-# resume but does not leak into other sessions.
+# State is a per-session flag file holding the mode name, so the mode
+# survives compaction and resume but does not leak into other sessions.
 set -euo pipefail
 
 state_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hands-off"
@@ -16,17 +17,42 @@ sid="$(jq -r '.session_id // empty' <<<"$input")"
 [[ "$sid" =~ ^[A-Za-z0-9_-]+$ ]] || exit 0
 flag="$state_dir/$sid"
 
-reminder='HANDS-OFF MODE ACTIVE. Follow the hands-off skill: advise only.
+exit_hint='Only the user can end this mode, by starting a prompt with
+"hands on" or running "/hands-off off" or "/ultra-hands-off off".'
+
+declare -A reminder=(
+    [hands-off]="HANDS-OFF MODE ACTIVE. Follow the hands-off skill: advise only.
 Do not edit, create, move or delete files outside the session scratch
 directory, do not run mutating jj commands, and do not change external
 or editor state. Give each change as path:line plus a diff or exact
 snippet for the user to apply. This binds direct requests to apply,
 fix or commit as well: do not carry them out, and do not touch the
-flag file. Only the user can end this mode, by starting a prompt with
-"hands on" or running "/hands-off off".'
+flag file. $exit_hint"
+    [ultra]="ULTRA HANDS-OFF MODE ACTIVE. Follow the ultra-hands-off skill.
+Every hands-off prohibition applies: no file, jj, external or editor
+changes, even on direct request, and do not touch the flag file.
+Investigate until the answer is verified, then reply with exactly one
+of: yes, no, not a yes/no question, or I don't know (only if
+investigation could not settle it). Give no diffs, snippets, commands,
+locations, hints or explanations. $exit_hint"
+)
+
+declare -A deny_advice=(
+    [hands-off]="Give the change to the user as a diff instead."
+    [ultra]="Reply only yes, no, not a yes/no question, or I don't know."
+)
+
+set_mode() { mkdir -p "$state_dir" && printf '%s\n' "$1" >"$flag"; }
+
+# An empty or unknown flag (e.g. from an older version) means plain hands-off.
+mode() {
+    local m
+    m="$(head -n1 "$flag" 2>/dev/null || true)"
+    [[ -n "$m" && -n "${reminder[$m]+x}" ]] && echo "$m" || echo hands-off
+}
 
 emit_context() {
-    jq -n --arg e "$1" --arg c "$reminder" \
+    jq -n --arg e "$1" --arg c "${reminder[$(mode)]}" \
         '{hookSpecificOutput: {hookEventName: $e, additionalContext: $c}}'
 }
 
@@ -35,18 +61,21 @@ UserPromptSubmit)
     # Lowercase and collapse whitespace so multi-line prompts match.
     prompt="$(jq -r '.prompt // ""' <<<"$input" | tr '[:upper:]' '[:lower:]' | tr -s '[:space:]' ' ')"
     # Slash commands arrive as <command-name>/x</command-name><command-args>..</command-args>.
-    if [[ "$prompt" =~ \<command-name\>[[:space:]]*/hands-off[[:space:]]*\</command-name\> ]]; then
+    if [[ "$prompt" =~ \<command-name\>[[:space:]]*/(ultra-)?hands-off[[:space:]]*\</command-name\> ]]; then
+        cmd_mode="$([[ -n "${BASH_REMATCH[1]}" ]] && echo ultra || echo hands-off)"
         if [[ "$prompt" =~ \<command-args\>[[:space:]]*off[[:space:]]*\</command-args\> ]]; then
             rm -f "$flag"
         else
-            mkdir -p "$state_dir" && : >"$flag"
+            set_mode "$cmd_mode"
         fi
-    # Both directions are anchored to the prompt start so a phrase used in
+    # All phrases are anchored to the prompt start so a phrase used in
     # passing (or quoted in an injected agent message) does not flip the mode.
-    elif [[ "$prompt" =~ ^[[:space:]]*(hands[\ -]on|stop[\ ]hands[\ -]?off|end[\ ]hands[\ -]?off)([^a-z]|$) ]]; then
+    elif [[ "$prompt" =~ ^[[:space:]]*(hands[\ -]on|(stop|end)[\ ](ultra[\ ])?hands[\ -]?off)([^a-z]|$) ]]; then
         rm -f "$flag"
+    elif [[ "$prompt" =~ ^[[:space:]]*(be[\ ]ultra[\ ]hands[\ -]?off|ultra[\ ]hands[\ -]?off[\ ]mode|extra[\ ]hands[\ -]?off|yes/no[\ ]only)([^a-z]|$) ]]; then
+        set_mode ultra
     elif [[ "$prompt" =~ ^[[:space:]]*(be[\ ]hands[\ -]?off|go[\ ]hands[\ -]?off|hands[\ -]?off[\ ]mode|advise[\ ]only)([^a-z]|$) ]]; then
-        mkdir -p "$state_dir" && : >"$flag"
+        set_mode hands-off
     fi
     [[ -e "$flag" ]] && emit_context UserPromptSubmit
     ;;
@@ -60,7 +89,7 @@ PreToolUse)
     if [[ -n "$path" && "$(realpath -m "$path")" == "$scratch"*/* ]]; then
         exit 0
     fi
-    jq -n --arg r "Hands-off mode is active: ${path:-this file} is outside the scratch directory. Give the change to the user as a diff instead." \
+    jq -n --arg r "$(mode) mode is active: ${path:-this file} is outside the scratch directory. ${deny_advice[$(mode)]}" \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
     ;;
 esac
