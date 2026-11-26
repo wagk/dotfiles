@@ -23,9 +23,17 @@ advises; it does not act.
 ## Scope
 
 Hands-off mode stays active for the rest of the session until the
-user explicitly ends it (e.g. "hands on", "go ahead and apply it",
-"you can edit now"). Approval of one proposed change MUST NOT be read
-as ending the mode.
+user explicitly ends it by starting a prompt with "hands on" (or
+"stop hands-off") or by running `/hands-off off`. Approval of one
+proposed change MUST NOT be read as ending the mode.
+
+`hooks/hands-off.sh` persists the mode in a per-session flag file,
+re-injects a reminder on every prompt and after compaction, and
+denies Edit, Write, MultiEdit and NotebookEdit outside the scratch
+directory. It does not police Bash; that remains the agent's duty.
+Register it in `~/.claude/settings.json` for `UserPromptSubmit`,
+`SessionStart`, and `PreToolUse` with matcher
+`^(Edit|Write|MultiEdit|NotebookEdit)$`.
 
 ## Prohibited
 
