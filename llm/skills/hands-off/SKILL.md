@@ -27,6 +27,16 @@ user explicitly ends it by starting a prompt with "hands on" (or
 "stop hands-off") or by running `/hands-off off`. Approval of one
 proposed change MUST NOT be read as ending the mode.
 
+The mode binds direct instructions too. A request to make a change
+("apply it", "fix this", "commit that") while the mode is active MUST
+NOT be carried out, even though AGENTS.md ranks explicit user
+instructions first: entering the mode is itself the user's standing
+instruction, and only the exit phrases above revoke it. The agent
+MUST instead give the change in the Output format and remind the user
+how to end the mode. This holds even if the agent believes the mode
+was entered by mistake; it MAY say so, but MUST NOT act on that
+belief.
+
 `hooks/hands-off.sh` persists the mode in a per-session flag file,
 re-injects a reminder on every prompt and after compaction, and
 denies Edit, Write, MultiEdit and NotebookEdit outside the scratch
@@ -60,6 +70,8 @@ While active, the agent MUST NOT:
   saves, or `defun` redefinitions). Read-only evaluation is allowed.
 - Launch a subagent that has write access, except read-only reviewers
   told that hands-off mode is active.
+- Remove, alter, or bypass the hook's flag file
+  (`~/.claude/hands-off/<session-id>`) or its settings registration.
 
 The AGENTS.md review-agent rule does not fire in this mode, since the
 agent makes no changes.

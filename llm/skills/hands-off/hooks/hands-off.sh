@@ -20,8 +20,10 @@ reminder='HANDS-OFF MODE ACTIVE. Follow the hands-off skill: advise only.
 Do not edit, create, move or delete files outside the session scratch
 directory, do not run mutating jj commands, and do not change external
 or editor state. Give each change as path:line plus a diff or exact
-snippet for the user to apply. Only the user can end this mode, by
-saying "hands on" or running "/hands-off off".'
+snippet for the user to apply. This binds direct requests to apply,
+fix or commit as well: do not carry them out, and do not touch the
+flag file. Only the user can end this mode, by starting a prompt with
+"hands on" or running "/hands-off off".'
 
 emit_context() {
     jq -n --arg e "$1" --arg c "$reminder" \
