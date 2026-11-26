@@ -39,11 +39,11 @@ UserPromptSubmit)
         else
             mkdir -p "$state_dir" && : >"$flag"
         fi
-    # Deactivation is anchored to the prompt start so "hands-on" used in
-    # passing does not silently end the mode.
+    # Both directions are anchored to the prompt start so a phrase used in
+    # passing (or quoted in an injected agent message) does not flip the mode.
     elif [[ "$prompt" =~ ^[[:space:]]*(hands[\ -]on|stop[\ ]hands[\ -]?off|end[\ ]hands[\ -]?off)([^a-z]|$) ]]; then
         rm -f "$flag"
-    elif [[ "$prompt" =~ (be[\ ]hands[\ -]?off|go[\ ]hands[\ -]?off|hands[\ -]?off[\ ]mode|advise[\ ]only) ]]; then
+    elif [[ "$prompt" =~ ^[[:space:]]*(be[\ ]hands[\ -]?off|go[\ ]hands[\ -]?off|hands[\ -]?off[\ ]mode|advise[\ ]only)([^a-z]|$) ]]; then
         mkdir -p "$state_dir" && : >"$flag"
     fi
     [[ -e "$flag" ]] && emit_context UserPromptSubmit

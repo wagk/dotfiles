@@ -31,9 +31,15 @@ proposed change MUST NOT be read as ending the mode.
 re-injects a reminder on every prompt and after compaction, and
 denies Edit, Write, MultiEdit and NotebookEdit outside the scratch
 directory. It does not police Bash; that remains the agent's duty.
-Register it in `~/.claude/settings.json` for `UserPromptSubmit`,
-`SessionStart`, and `PreToolUse` with matcher
-`^(Edit|Write|MultiEdit|NotebookEdit)$`.
+It sets the flag only when a trigger phrase starts the prompt, or on
+`/hands-off`. Register it under `hooks` in `~/.claude/settings.json`:
+
+```json
+"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "$HOME/.claude/skills/hands-off/hooks/hands-off.sh", "timeout": 10}]}],
+"SessionStart":     [{"hooks": [{"type": "command", "command": "$HOME/.claude/skills/hands-off/hooks/hands-off.sh", "timeout": 10}]}],
+"PreToolUse":       [{"matcher": "^(Edit|Write|MultiEdit|NotebookEdit)$",
+                      "hooks": [{"type": "command", "command": "$HOME/.claude/skills/hands-off/hooks/hands-off.sh", "timeout": 10}]}]
+```
 
 ## Prohibited
 
