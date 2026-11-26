@@ -2,9 +2,10 @@
 name: ultra-hands-off
 description: >
     Yes/no-only mode: hands-off mode, plus the agent gives no hint of
-    what a solution looks like and answers only "yes", "no", or
-    "I don't know". TRIGGER when the user says "be ultra hands-off",
-    "ultra hands-off mode", "yes/no only", or invokes /ultra-hands-off.
+    what a solution looks like and answers only "yes", "no", or "I
+    don't know". TRIGGER when the user says "be ultra hands-off",
+    "ultra hands-off mode", "extra hands-off", "yes/no only", or
+    invokes /ultra-hands-off.
 ---
 
 # Ultra hands-off mode
