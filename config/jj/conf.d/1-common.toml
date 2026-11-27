@@ -39,7 +39,7 @@ commit_id = "default"
 author = "bright cyan"
 committer = "bright cyan"
 timestamp = "bright cyan"
-bookmarks = "bright black"
+bookmarks = "magenta"
 tags = "bright black"
 
 # doesn't work
