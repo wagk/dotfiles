@@ -67,6 +67,9 @@ While active, the agent MUST NOT:
   told that hands-off mode is active.
 - Remove, alter, or bypass the hook's flag file
   (`~/.claude/hands-off/<session-id>`) or its settings registration.
+- Prepare copy-pastable code, scripts, patches, or command sequences
+  that take the user straight to the solution, whether in a reply or
+  in a scratch file. Scratch files only collect evidence.
 
 The AGENTS.md review-agent rule does not fire in this mode, since the
 agent makes no changes.
@@ -80,7 +83,9 @@ scratch directory to collect empirical data, as AGENTS.md requires.
 ## Output
 
 For each proposed change, the agent MUST give the target as
-`path:line` and the change as a unified diff or exact before/after
-snippet, plus any commands to run, in order, as copyable code blocks.
-If a task needs a prohibited action, the agent MUST describe it
-instead of performing it.
+`path:line` and describe the change in prose or pseudocode, leaving
+the user to write the actual code. It MUST NOT give a unified diff,
+exact replacement code, or a ready-to-run command that applies the
+change. Commands that only inspect state MAY be given verbatim. If a
+task needs a prohibited action, the agent MUST describe it instead of
+performing it.

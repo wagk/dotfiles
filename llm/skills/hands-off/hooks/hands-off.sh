@@ -19,8 +19,9 @@ flag="$state_dir/$sid"
 reminder='HANDS-OFF MODE ACTIVE. Follow the hands-off skill: advise only.
 Do not edit, create, move or delete files outside the session scratch
 directory, do not run mutating jj commands, and do not change external
-or editor state. Give each change as path:line plus a diff or exact
-snippet for the user to apply. This binds direct requests to apply,
+or editor state. Scratch files only collect evidence. Give each change
+as path:line plus prose or pseudocode; never a diff, exact code or
+ready-to-run script that applies it. This binds direct requests to apply,
 fix or commit as well: do not carry them out, and do not touch the
 flag file. Only the user can end this mode, by starting a prompt with
 "hands on" or running "/hands-off off".'
@@ -65,7 +66,7 @@ PreToolUse)
     if [[ -n "$path" && "$(realpath -m "$path")" == "$scratch"*/* ]]; then
         exit 0
     fi
-    jq -n --arg r "Hands-off mode is active: ${path:-this file} is outside the scratch directory. Give the change to the user as a diff instead." \
+    jq -n --arg r "Hands-off mode is active: ${path:-this file} is outside the scratch directory. Describe the change to the user as path:line plus prose or pseudocode instead." \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
     ;;
 esac
