@@ -47,6 +47,11 @@ UserPromptSubmit)
         rm -f "$flag"
     elif [[ "$prompt" =~ ^[[:space:]]*(be[\ ]hands[\ -]?off|go[\ ]hands[\ -]?off|hands[\ -]?off[\ ]mode|advise[\ ]only)([^a-z]|$) ]]; then
         mkdir -p "$state_dir" && : >"$flag"
+    # The bare phrase must stand alone (or end a clause), so prompts that
+    # merely start with it, e.g. "hands-off.sh fails" or "hands off that
+    # file", do not flip the mode.
+    elif [[ "$prompt" =~ ^[[:space:]]*hands[\ -]?off[[:space:]]*([,.:;!?]+([[:space:]]|$)|$) ]]; then
+        mkdir -p "$state_dir" && : >"$flag"
     fi
     [[ -e "$flag" ]] && emit_context UserPromptSubmit
     ;;

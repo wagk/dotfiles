@@ -3,8 +3,9 @@ name: hands-off
 description: >
     Advise-only mode: the agent never applies edits or changes and
     leaves all implementation to the user. TRIGGER when the user says
-    "be hands-off", "be handsoff", "go hands-off", "hands-off mode",
-    "advise only", or invokes /hands-off. A one-off remark about a
+    "hands off" or "hands-off" on its own, "be hands-off", "be
+    handsoff", "go hands-off", "hands-off mode", "advise only", or
+    invokes /hands-off. A one-off remark about a
     single file or change (e.g. "don't edit that file") does not
     trigger it.
 ---
@@ -41,8 +42,8 @@ belief.
 re-injects a reminder on every prompt and after compaction, and
 denies Edit, Write, MultiEdit and NotebookEdit outside the scratch
 directory. It does not police Bash; that remains the agent's duty.
-It sets the flag only when a trigger phrase starts the prompt, or on
-`/hands-off`. Its registration lives in `llm/hooks.json`; `link.sh`
+It sets the flag only when a trigger phrase starts the prompt (a bare
+"hands off" must stand alone or end a clause), or on `/hands-off`. Its registration lives in `llm/hooks.json`; `link.sh`
 merges that into `~/.claude/settings.json`.
 
 ## Prohibited
