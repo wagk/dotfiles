@@ -45,9 +45,14 @@ UserPromptSubmit)
         fi
     # Both directions are anchored to the prompt start so a phrase used in
     # passing (or quoted in an injected agent message) does not flip the mode.
-    elif [[ "$prompt" =~ ^[[:space:]]*(hands[\ -]on|(stop|end)[\ ](ultra|extra)[\ ]hands[\ -]?off)([^a-z]|$) ]]; then
+    elif [[ "$prompt" =~ ^[[:space:]]*(hands[\ -]on|(stop|end)[\ ](ultra|extra)[\ -]?hands[\ -]?off)([^a-z]|$) ]]; then
         rm -f "$flag"
-    elif [[ "$prompt" =~ ^[[:space:]]*(be[\ ]ultra[\ ]hands[\ -]?off|ultra[\ ]hands[\ -]?off[\ ]mode|extra[\ ]hands[\ -]?off|yes/no[\ ]only)([^a-z]|$) ]]; then
+    elif [[ "$prompt" =~ ^[[:space:]]*((be|go)[\ ](ultra|extra)[\ -]?hands[\ -]?off|(ultra|extra)[\ -]?hands[\ -]?off[\ ]mode|yes/no[\ ]only)([^a-z]|$) ]]; then
+        mkdir -p "$state_dir" && : >"$flag"
+    # The bare phrase must stand alone (or end a clause), so prompts that
+    # merely start with it, e.g. "ultra-hands-off.sh fails" or "extra
+    # hands off that file", do not flip the mode.
+    elif [[ "$prompt" =~ ^[[:space:]]*(ultra|extra)[\ -]?hands[\ -]?off[[:space:]]*([,.:;!?]+([[:space:]]|$)|$) ]]; then
         mkdir -p "$state_dir" && : >"$flag"
     fi
     [[ -e "$flag" ]] && emit_context UserPromptSubmit

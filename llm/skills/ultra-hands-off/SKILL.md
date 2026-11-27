@@ -4,9 +4,10 @@ description: >
     Yes/no-only mode: hands-off mode, plus the agent gives no hint of
     what a solution looks like and answers only "yes" or "no" after
     verifying ("I don't know" only if investigation cannot settle
-    it). TRIGGER when the user says "be ultra hands-off",
-    "ultra hands-off mode", "extra hands-off", "yes/no only", or
-    invokes /ultra-hands-off.
+    it). TRIGGER when the user says "ultra hands off" or "extra
+    hands off" on its own, "be ultra hands-off", "go extra
+    hands-off", "ultra hands-off mode", "yes/no only", or invokes
+    /ultra-hands-off.
 ---
 
 # Ultra hands-off mode
@@ -29,7 +30,9 @@ hands-off", or runs `/ultra-hands-off off`.
 
 `hooks/ultra-hands-off.sh` persists this mode in its own per-session
 flag file (`~/.claude/ultra-hands-off/<session-id>`), independent of
-the hands-off hook. It re-injects a reminder on every prompt and after
+the hands-off hook. It sets the flag only when a trigger phrase starts
+the prompt (a bare "ultra/extra hands off" must stand alone or end a
+clause), or on `/ultra-hands-off`. It re-injects a reminder on every prompt and after
 compaction, and denies Edit, Write, MultiEdit and NotebookEdit outside
 the scratch directory. Both modes may be active at once; this skill's
 Output rules then win. "hands on" ends both. Its registration lives in
