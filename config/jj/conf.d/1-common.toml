@@ -200,6 +200,114 @@ while [ $# -gt 0 ] && [ "$1" != -- ]; do a+=("$1"); shift; done
 if [ $# -gt 0 ]; then exec jj "$c" "${a[@]}" -m "$*"; else exec jj "$c" "${a[@]}"; fi
 ''']
 
+[aliases.patch-format]
+doc = """
+Export a contiguous, linear series of revisions as mail patches via
+`git format-patch`. jj has no native equivalent.
+Usage: `jj patch-format [REVSET] [GIT-FORMAT-PATCH-ARGS...]`
+
+REVSET defaults to `trunk()..@`, minus `@` when it is empty. The rest
+goes to `git format-patch`, e.g. `-o DIR`, `--stdout`, `-v2`,
+`--cover-letter`.
+
+Examples:
+  jj patch-format                                 # trunk()..@ -> ./000N-*.patch
+  jj patch-format 'trunk()..@-' -o /tmp/series --cover-letter
+  jj patch-format @- --stdout > fix.mbox          # one revision, one file
+  jj patch-format -v2 -o /tmp/v2                  # re-roll as [PATCH v2 n/m]
+"""
+definition = ["bash", '''
+set -euo pipefail
+die() { echo "jj patch-format: $*" >&2; exit 1; }
+gitdir=$(jj git root) || die "needs a Git-backed repo"
+rev='trunk()..@ ~ (@ & empty())'
+case ${1-} in ''|-*) ;; *) rev=$1; shift ;; esac
+ids() { jj log --no-graph -r "$1" -T 'commit_id ++ "\n"'; }
+count() { ids "$1" | wc -l; }
+n=$(count "$rev")
+[ "$n" -gt 0 ] || die "no revisions in: $rev"
+# git format-patch silently drops merges and cannot represent jj conflicts.
+[ "$(count "($rev) & (merges() | conflicts())")" -eq 0 ] || die "series contains merges or conflicts"
+[ "$(count "heads($rev)")" -eq 1 ] || die "series has more than one head"
+[ "$(count "roots($rev)::heads($rev)")" -eq "$n" ] || die "series is not contiguous"
+head=$(ids "heads($rev)")
+base=$(ids "parents(roots($rev)) ~ root()")
+range=("$base..$head")
+[ -n "$base" ] || range=(--root "$head")
+exec git --git-dir="$gitdir" format-patch "$@" "${range[@]}"
+''']
+
+[aliases.patch-apply]
+doc = """
+Apply mail patches (`git format-patch` output, mbox files, or bare
+diffs) as one new revision each, keeping author, date and message.
+Usage: `jj patch-apply [GIT-APPLY-OPTS...] PATCH...`
+
+Starts on `@` if it is empty and undescribed, else on `jj new`.
+Leaves an empty `@` on top. Options starting with `-` go to
+`git apply`; give values attached (`-p2`, `--exclude=PATH`), since a
+separate value is taken as a patch file. Messages without a diff
+(cover letters, empty commits) are skipped. Stops at the first patch
+that does not apply; `git apply` is atomic, so that patch leaves no
+partial changes. Prints the operation to restore to undo the lot.
+
+Takes any number of PATCH files, mixing single patches and mboxes.
+They apply in argument order, mbox messages in file order, each a
+child of the previous. Order follows the arguments, not the patch
+numbers; a glob sorts the `000N-` names from patch-format into series
+order. There is no `--onto`: pick the base with `jj new` first.
+
+Examples:
+  jj new 'trunk()' && jj patch-apply /tmp/series/*.patch  # chain on trunk
+  jj patch-apply fix.mbox                         # every message, in order
+  jj patch-apply a.patch b.mbox c.patch           # a, b's messages, then c
+  jj patch-apply -p2 --exclude='docs/*' x.patch
+"""
+definition = ["bash", '''
+set -euo pipefail
+die() { echo "jj patch-apply: $*" >&2; exit 1; }
+gitdir=$(jj git root) || die "needs a Git-backed repo"
+opts=() files=()
+for a; do case $a in -*) opts+=("$a") ;; *) files+=("$a") ;; esac; done
+[ ${#files[@]} -gt 0 ] || die "usage: jj patch-apply [GIT-APPLY-OPTS...] PATCH..."
+root=$(jj root)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+op=$(jj op log --no-graph -n1 -T 'id.short() ++ "\n"')
+echo "jj patch-apply: undo with: jj op restore $op" >&2
+i=0
+for f in "${files[@]}"; do
+  # Zero-padded so the glob below keeps argument order past 9 files.
+  d=$tmp/$(printf %06d "$i")
+  i=$((i + 1))
+  mkdir "$d"
+  # -b: a file without a leading "From " line is a single bare message.
+  git mailsplit -b -o"$d" -- "$f" >/dev/null
+done
+for m in "$tmp"/*/*; do
+  src=${files[10#$(basename "$(dirname "$m")")]}
+  git mailinfo "$tmp/msg" "$tmp/patch" <"$m" >"$tmp/info"
+  field() { sed -n "s/^$1: //p" "$tmp/info"; }
+  if [ ! -s "$tmp/patch" ]; then
+    echo "jj patch-apply: skip (no diff): $src: $(field Subject)" >&2
+    continue
+  fi
+  [ "$(jj log --no-graph -r @ -T 'empty && description == ""')" = true ] || jj new --quiet
+  GIT_DIR=$gitdir GIT_WORK_TREE=$root git -C "$root" apply "${opts[@]}" "$tmp/patch" \
+    || die "failed to apply: $src: $(field Subject)"
+  desc=$(printf '%s\n\n%s\n' "$(field Subject)" "$(cat "$tmp/msg")")
+  # A bare diff has no message; keep the revision undescribed.
+  [ -z "${desc//[[:space:]]/}" ] || jj describe --quiet -m "$desc"
+  author=$(field Author) email=$(field Email) date=$(field Date)
+  meta=()
+  [ -n "$email" ] && meta+=(--author "$author <$email>")
+  [ -n "$date" ] && meta+=(--author-timestamp "$date")
+  [ ${#meta[@]} -eq 0 ] || jj metaedit --quiet "${meta[@]}"
+  echo "applied: $src: $(field Subject)"
+done
+jj new --quiet
+''']
+
 # Meta-alias factoring out the shared `util exec -- bash -c` prefix.
 # Callers write `["bash", "<script>"]` and their args arrive as $1, $2, ...
 [aliases.bash]
