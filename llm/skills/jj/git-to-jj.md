@@ -105,7 +105,7 @@ Quick lookup for translating Git commands and workflows to jj equivalents. For j
 | Git                                 | jj                                                            | Notes                                        |
 |-------------------------------------|---------------------------------------------------------------|----------------------------------------------|
 | `git worktree add PATH BRANCH`      | `jj workspace add PATH -r BOOKMARK`                           | Creates workspace with working copy on REV   |
-| `git worktree add PATH`             | `jj workspace add PATH`                                       | Working copy shares parent(s) of current `@` |
+| `git worktree add PATH`             | `jj workspace add PATH -r @-`                                 | Bare form starts from closest immutable ancestor since v0.48 |
 | `git worktree add -b NEW PATH BASE` | `jj workspace add PATH -r BASE` then `jj bookmark create NEW` | Create workspace + bookmark                  |
 | `git worktree list`                 | `jj workspace list`                                           |                                              |
 | `git worktree remove PATH`          | `jj workspace remove NAME`                                    | Snapshots, then deletes the dir (v0.46+)     |
@@ -228,7 +228,7 @@ jj squash                        # Squash resolution into conflicted commit
 
 ```sh
 # Create a workspace for running tests while you keep coding
-jj workspace add ../myrepo-test --name test
+jj workspace add ../myrepo-test --name test -r @-   # -r @- keeps your mutable stack (v0.48+ default is the closest immutable ancestor)
 cd ../myrepo-test
 jj log                           # Same repo, same history
 # Run tests here while editing in the main workspace

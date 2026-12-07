@@ -51,6 +51,11 @@ All such workspaces you create MUST:
 - Be cleaned up once the investigation is done, and permission is
   granted.
 
+Since v0.48, a bare `jj workspace add` starts from the closest
+immutable ancestor, not from `@`'s parents. If the investigation
+needs the user's mutable work, you MUST pass `-r` explicitly (for
+example `-r @-`, or `-r REV` for the revision under study).
+
 ## Key Concepts (vs Git)
 
 | Concept         | Git                            | jj                                                                                |
@@ -97,8 +102,8 @@ jj rebase -r REV -d DEST # Rebase only REV (not descendants) onto DEST
 jj absorb                # Auto-distribute changes into ancestor stack (supports -f/-t and paths)
 
 jj bookmark create NAME  # Create bookmark at @ (alias: jj b c NAME)
-jj bookmark move NAME    # Move bookmark (alias: jj b m NAME)
-jj bookmark set NAME     # Create or update bookmark
+jj bookmark move NAME    # Move bookmark (alias: jj b m NAME); moves backwards/sideways with a warning since v0.48
+jj bookmark set NAME     # Create or update bookmark (same backwards/sideways behavior)
 jj bookmark advance      # Advance closest bookmarks to @ (alias: jj b a)
 jj bookmark list         # List bookmarks (alias: jj b l)
 
@@ -196,3 +201,5 @@ Summary-only flags (`-s`, `--stat`, `--name-only`) need no `--git`.
 | `jj undo` of another workspace's operation        | Since v0.46 it refuses. Use `jj op revert OP_ID`, or `--allow-cross-workspace` with user approval.   |
 | chrono directives in `timestamp.format()`         | Since v0.47 jiff strftime: `%Z` is an abbreviation (`%:z` for offset); `%v`/`%+` removed.             |
 | Using `jj workspace remove` to stop tracking      | Since v0.46 it deletes the workspace directory. Use `jj workspace forget` to keep the files.          |
+| Expecting `jj workspace add` to start from `@-`   | Since v0.48 it starts from `heads(::@ & immutable())`, so mutable work is absent. Pass `-r @-` (or `-r REV`) to include it. |
+| Relying on `--allow-backwards` as a safety check  | Since v0.48 `jj bookmark set`/`move` move backwards or sideways with only a warning; the flag is a no-op. Check the target first. |

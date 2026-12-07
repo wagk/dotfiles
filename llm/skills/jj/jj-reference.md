@@ -89,6 +89,8 @@ Compare the diffs of two revisions (how do the changes differ?).
 jj interdiff --from REV1 --to REV2
 ```
 
+Since v0.48, `--from` and `--to` accept revsets that resolve to several revisions. Each side is treated as if its revisions were squashed into one.
+
 #### `jj evolog`
 
 Show how a change has evolved (previous versions of the same change ID).
@@ -371,6 +373,7 @@ Options:
 - `--passthrough` — connect stdout/stderr to the terminal instead of capturing (v0.44+; forces one job)
 - `--ignore-changes` — discard working-copy changes, rewriting nothing (v0.44+). The read-only form for tests/linters; the only form that allows immutable commits without `--ignore-immutable`
 - `--ignore-errors` — keep going after a nonzero exit; failed revisions are skipped, successful ones still applied atomically (v0.44+)
+- `--keep-changes` — keep changes a command made even if it fails, e.g. fixers like `pre-commit` or `prek` that exit nonzero after rewriting files (v0.48+)
 - `--sparse-patterns copy|full|empty` — sparse patterns for each working copy (v0.46+; default `copy` from the invoking workspace)
 
 #### `jj metaedit`
@@ -412,6 +415,8 @@ jj b untrack NAME --remote REMOTE  # Stop tracking on specific remote
 jj b forget NAME               # Forget without marking as deleted on remote (alias: jj b f)
 ```
 
+Since v0.48, `jj b set` and `jj b move` move a bookmark backwards or sideways with a warning instead of failing. `--allow-backwards` is deprecated and does nothing.
+
 Bookmark indicators in `jj log`:
 - `main` = bookmark at this commit
 - `main*` = local bookmark differs from remote (needs push or fetch)
@@ -426,8 +431,10 @@ jj git clone URL                    # Clone (colocated by default)
 jj git clone URL DIR                # Clone into specific directory
 jj git clone --no-colocate URL      # Non-colocated (Git data inside .jj/)
 jj git clone -t 'v*' URL            # Fetch only matching tags (v0.44+)
-jj git clone --object-hash sha256 URL  # SHA-256 Git repo (v0.44+; default sha1)
+jj git clone --object-hash sha256 URL  # SHA-256 Git repo (v0.44+)
 ```
+
+Since v0.48, `jj git clone` uses the remote's object format (SHA-1 or SHA-256) unless `--object-hash` is given. An empty remote still falls back to `git.object-hash`. Trailing slashes are stripped before the `.git` suffix, so `.../repo.git/` clones into `repo`.
 
 `--fetch-tags=all|none|included` was removed in v0.44. Use `-t/--tag PATTERN` instead.
 
@@ -480,6 +487,8 @@ Push safety: jj always verifies the remote matches its last-known state (like `g
 Since v0.46, `git.push` may be a string pattern or an array of patterns selecting multiple default remotes, and `revsets.git-push` sets the default target revisions.
 
 Since v0.44, tags are pushed alongside bookmarks: tracked tags push by default, and `--all`/`--tracked`/`--deleted` cover both. Only tracked tags can be deleted on the remote.
+
+Since v0.48, `jj git push` also checks commits in `immutable()` for empty descriptions, missing author/committer, conflicts, and `git.private-commits`. Commits already on the target remote are still not checked. `git.confirm-before-push` makes it ask for confirmation before pushing.
 
 Since v0.41, `jj git push --all`/`--tracked`/`-r REVSETS` no longer aborts when a bookmark is private or points to a conflicted commit -- ineligible bookmarks are silently skipped. Inspect output to confirm what was actually pushed.
 
@@ -611,6 +620,7 @@ A common use case is running a build or test in one workspace while continuing t
 ```sh
 jj workspace add PATH                  # Create workspace at PATH
 jj workspace add PATH --name NAME      # Create with explicit name (default: dir basename)
+jj workspace add PATH -r @-            # Old (pre-v0.48) default: on top of @'s parent
 jj workspace add PATH -r REV           # Create with working copy on top of REV
 jj workspace add PATH -r REV1 -r REV2  # Create with merge working copy
 jj workspace add PATH --sparse-patterns=empty  # Create with empty sparse checkout
@@ -635,6 +645,7 @@ Key behaviors:
 - Since v0.44, `jj workspace list` prints each workspace's root path; customize with `-T` or `templates.workspace_list`. The root is optional (`Option<FsPath>`) -- workspaces created before jj 0.38.0 recorded none, and a recorded path goes stale if the directory moves
 - Since v0.46, `jj workspace list`/`root` show every recorded path, including unreachable ones (`root` warns)
 - Since v0.47, `jj workspace remove` also removes stale workspaces, and `jj workspace add` attributes its operations to the invoking workspace, so `jj undo` there works
+- Since v0.48, `jj workspace add` without `-r` creates the new working-copy commit on the closest immutable ancestor, `heads(::@ & immutable())`, instead of on `@`'s parents. Mutable work in the current stack is not in the new workspace. Override the default with `revsets.workspace-add` (e.g. `"@-"`). It also fails when the current workspace has no working copy; a fallback such as `coalesce(heads(::present(@) & immutable()), trunk())` tolerates that
 - Since v0.46, non-default workspaces can be colocated through Git worktrees. `jj workspace add` colocates by default when the current workspace is colocated and `git.colocate` is `true`. Requires `git` 2.42.0+ (`git worktree add --orphan`)
 
 ### Tags
@@ -786,6 +797,13 @@ v0.47 template changes:
 - `TreeEntry.removed_values()`/`.added_values()` return `List<Option<TreeValue>>`; `TreeValue` gained `.object_id()`, `.file_type()`, `.executable()`.
 - `WorkspaceRef.current_workspace() -> Boolean` identifies the current workspace (differs from `self.target().current_working_copy()` when several workspaces share a commit).
 
+v0.48 template changes:
+- `with(values..., |names...| body)` binds expressions to names inside a lambda. Each use re-evaluates the expression (like a temporary template alias; no performance gain).
+- `if(condition, then, else)` and `try()` keep the branch type when all branches match, so `if(x, 1, 2) + 3` works.
+- `AnnotationLine.hunk_index()` for `jj file annotate` templates.
+- `json()` with `ui.log-word-wrap = true` warns that wrapping can break the JSON. Pass `--config ui.log-word-wrap=false` when parsing JSON output.
+- Graph lines in `jj log`, `jj evolog`, `jj op log`, `jj op show` and `jj op diff` carry the labels `graph line0` to `graph line11` (no color by default; set them in `[colors]`). Node symbols also get the `graph` and line labels.
+
 An `Option` unwraps implicitly when a method is called on it, so `self.root().relative()` reads fine when a root exists. When it is absent the template does not abort -- it renders `<Error: No FsPath available>` inline for that row. Guard with `if()` or `try()` to substitute your own placeholder:
 
 ```sh
@@ -819,7 +837,8 @@ Other output-affecting config:
 log = "builtin_log()"
 converge = "mutable() & divergent()"  # Default search space for jj converge (v0.45+)
 # git-push = "REVSET"                 # Default targets for jj git push (v0.46+)
-git-sign-on-push = "none()"           # Commits signed by jj git push (v0.47.1+; replaces deprecated git.sign-on-push)
+git-sign-on-push = "none()"           # Commits signed by jj git push and, since v0.48, jj gerrit upload (v0.47.1+; replaces deprecated git.sign-on-push)
+# workspace-add = "@-"                # Default parents for jj workspace add (v0.48+; default heads(::@ & immutable()))
 
 [revset-aliases]
 'trunk()' = 'main@origin'            # What trunk() resolves to
@@ -861,6 +880,8 @@ jj gerrit upload --edit        # Edit the change set on Gerrit (v0.41+)
 jj gerrit upload --merged      # Mark as merged (v0.41+)
 jj gerrit upload --hashtag a --hashtag b  # Multiple hashtags (v0.41+)
 ```
+
+Since v0.48, `jj gerrit upload` uploads the ancestors of the given revisions that are not on the remote (previously: their mutable ancestors). It fails if any of them are immutable, because adding the `Change-Id` trailer rewrites them. Revisions already on the remote are no longer rejected. Final upload commits are signed per `revsets.git-sign-on-push`, again on each attempt.
 
 ### Signing
 
@@ -1013,5 +1034,7 @@ jj split -m "msg" '~tests'               # Split: tests go to second commit
 | `--no-pager`                       | Disable pager                       |
 | `--config KEY=VAL`                 | Override config (repeatable)        |
 | `--config-file PATH`               | Additional config file (repeatable) |
+
+Since v0.48, in colocated workspaces, `--ignore-working-copy` and `--at-op` also stop jj from exporting to Git `HEAD` and refs.
 
 Since v0.44, repeating a single-value argument is no longer an error -- the last occurrence wins. `jj log -n 5 -n 10` shows 10, so an argument baked into an alias or wrapper can be overridden on the command line. Genuinely repeatable arguments (`--config`, `jj log -r`) still collect every value.
