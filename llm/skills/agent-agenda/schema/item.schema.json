@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "[SLOP] written by Claude (AI). One line of todo.jsonl. Documentation: scripts/check.sh enforces these rules with jq, plus cross-record ones (unique id, links resolve, backlinks, entry exists).",
+  "title": "agent-agenda item",
+  "type": "object",
+  "required": ["id", "entry", "state", "due", "title", "links", "updated", "updated_by"],
+  "additionalProperties": true,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "<slug where created>/<name>; never changes"},
+    "entry": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "slug of the owning entry in entries.jsonl"},
+    "state": {"enum": ["open", "done", "cancelled"]},
+    "due": {"oneOf": [{"$ref": "#/$defs/ts"}, {"type": "null"}], "description": "when the item surfaces at session start"},
+    "title": {"type": "string", "minLength": 1},
+    "links": {"type": "array", "items": {"type": "string"}, "description": "ids of linked items; each must link back"},
+    "updated": {"$ref": "#/$defs/ts"},
+    "updated_by": {"type": "string", "minLength": 1, "description": "CLAUDE_CODE_SESSION_ID of the last writer"}
+  },
+  "$defs": {
+    "ts": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "UTC; the only form jq fromdateiso8601 accepts"}
+  }
+}
