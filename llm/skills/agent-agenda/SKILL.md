@@ -103,8 +103,8 @@ done
 # 5. Check (a failure exits, and the trap discards the edits).
 "$K/scripts/check.sh"
 
-# 6. Commit. 7. Unlock (the trap).
-jj -R "$S" commit -m "[SLOP] <what changed> (session $sid)" >/dev/null
+# 6. Commit (--quiet drops jj's stderr status lines; errors still print). 7. Unlock (the trap).
+jj -R "$S" --quiet commit -m "[SLOP] <what changed> (session $sid)" >/dev/null
 ```
 
 - Exit 3 means another session holds the store. You MUST tell the user
@@ -144,7 +144,9 @@ protocol:
 - state changes (done, cancelled, reopened), with the outcome in the log;
 - re-dating (`reschedule`), with the reason;
 - findings and decisions in `<slug>/notes.md`, with evidence (a command
-  and a summary of its output, or a path:line), plus a `note` log record;
+  and a summary of its output, or a path:line), plus a `note` log record.
+  Findings are most-recent-first: insert each new finding at the top of
+  the `## Findings` section, below its heading;
 - a follow-up at a later time: a new item with `due`, linked to the item
   it follows.
 
