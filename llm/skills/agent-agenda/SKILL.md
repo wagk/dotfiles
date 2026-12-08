@@ -86,6 +86,34 @@ Example:
 5. If the user declines or defers an item, you MUST re-date it or tick
    it with the reason, so that it does not reappear unchanged.
 
+## Links between items
+
+Agenda items and `todo.md` items MAY link to each other, within one
+entry or across entries.
+
+- **ID:** an item gets an ID by ending its text with `{#<slug>/<name>}`.
+  `<name>` is lowercase letters, digits and hyphens. IDs MUST be unique
+  across the store.
+- **Link:** an item links to another with `[[<slug>/<name>]]` anywhere in
+  its text. A link MUST resolve to an existing ID.
+- **Backlink:** if item A links to item B, item B MUST link back to A.
+  Add both links in the same edit, giving A an ID if it has none.
+- When ticking, moving, or deleting a linked item, keep its ID, and
+  update or remove the links that point at it.
+
+Example, one agenda item and the `todo.md` item it reviews:
+
+```
+- [ ] 2026-12-11T21:40+08:00 uplink-outages: review 3 days of data [[uplink-outages/collect-data]] {#uplink-outages/review-1}
+- [ ] Collect data for 3 days [[uplink-outages/review-1]] {#uplink-outages/collect-data}
+```
+
+To list everything that links to an item:
+
+```
+rg -n -F '[[uplink-outages/collect-data]]' ~/.local/share/agent-agenda
+```
+
 ## Resuming
 
 1. Read `INDEX.md`, and pick the entry that matches the user's request.
@@ -130,6 +158,11 @@ work (in this file, the hook, or the store layout), you SHOULD suggest
 a concrete improvement or optimisation to the user, with the evidence
 that prompted it. You MUST NOT change this skill or its hook without
 the user's agreement, because every later session follows them.
+
+Upgrades to this skill (grammar, layout, hook) MUST be backwards
+compatible: every store file that was valid before the upgrade MUST
+stay valid and keep its meaning, without migration. New syntax MUST
+therefore be optional, as IDs and links are.
 
 ## Installation
 
