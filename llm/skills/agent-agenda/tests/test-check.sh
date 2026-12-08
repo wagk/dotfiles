@@ -58,6 +58,41 @@ expect_problem dup-slug    entries.jsonl '., .'                                 
 expect_problem bad-status  entries.jsonl '.status="paused"'                                         'bad status.*paused'
 expect_problem log-no-session log.jsonl  '.session=""'                                             'log.*session'
 
+# 2b. structurally wrong but parseable JSON must not crash jq into a silent pass
+expect_problem non-object-arr todo.jsonl  'if .id=="a/nodue" then [1,2] else . end'                 'todo.jsonl.*not an object'
+expect_problem non-object-str todo.jsonl  'if .id=="a/nodue" then "hello" else . end'               'todo.jsonl.*not an object'
+expect_problem entries-num  entries.jsonl '42'                                                      'entries.jsonl.*not an object'
+expect_problem log-arr      log.jsonl     '[]'                                                      'log.jsonl.*not an object'
+expect_problem links-num    todo.jsonl    'if .id=="a/nodue" then .links=[1] else . end'             'a/nodue.*links'
+expect_problem links-obj    todo.jsonl    'if .id=="a/nodue" then .links=[{}] else . end'            'a/nodue.*links'
+expect_problem links-null   todo.jsonl    'if .id=="a/nodue" then .links=null else . end'            'a/nodue.*links'
+expect_problem no-due-key   todo.jsonl    'if .id=="a/nodue" then del(.due) else . end'              'a/nodue.*missing due'
+expect_problem no-question  entries.jsonl 'del(.question)'                                          'missing question'
+expect_problem entry-no-by  entries.jsonl 'del(.updated_by)'                                        'missing updated_by'
+expect_problem log-no-action log.jsonl    'del(.action)'                                            'log.*missing action'
+expect_problem log-no-item  log.jsonl     'del(.item)'                                              'log.*missing item'
+expect_problem log-bad-entry log.jsonl    '.entry="zzz"'                                            'log.*unknown entry.*zzz'
+
+# 2c. store-level log records may have a null entry
+d="$(mkstore log-null-entry)"
+printf '%s\n' '{"ts":"2026-12-01T00:00:00Z","session":"s1","entry":null,"item":null,"action":"lock-break","text":"x"}' >>"$d/log.jsonl"
+out="$(AGENT_AGENDA_DIR="$d" "$check" check 2>&1)"; rc=$?
+[[ $rc -eq 0 ]] && ok "log: null entry allowed" || bad "log null entry (rc=$rc)" "$out"
+
+# 2d. stale locks: reported by check and the hook; break-stale removes only stale ones
+d="$(mkstore stale)"
+: >"$d/old-session.lock"; touch -d '-11 minutes' "$d/old-session.lock"; : >"$d/fresh-session.lock"
+out="$(AGENT_AGENDA_DIR="$d" "$check" check 2>&1)"; rc=$?
+[[ $rc -eq 1 ]] && rg -q 'stale lock.*old-session' <<<"$out" && ! rg -q 'fresh-session' <<<"$out" \
+    && ok "check: reports stale lock only" || bad "check stale (rc=$rc)" "$out"
+out="$(echo '{}' | AGENT_AGENDA_DIR="$d" "$check" due --hook | jq -r .hookSpecificOutput.additionalContext 2>/dev/null)"
+rg -q 'stale lock.*old-session' <<<"$out" && ok "hook: reports stale lock" || bad "hook stale" "$out"
+out="$(AGENT_AGENDA_DIR="$d" "$check" break-stale 2>&1)"; rc=$?
+[[ $rc -eq 0 && "$out" == old-session && ! -e "$d/old-session.lock" && -e "$d/fresh-session.lock" ]] \
+    && ok "break-stale: removes stale, prints session, keeps fresh" || bad "break-stale (rc=$rc)" "$out"
+out="$(AGENT_AGENDA_DIR="$d" "$check" break-stale 2>&1)"; rc=$?
+[[ $rc -eq 0 && -z "$out" ]] && ok "break-stale: idempotent" || bad "break-stale twice (rc=$rc)" "$out"
+
 # 3. malformed line names the file
 d="$(mkstore malformed)"; printf '{"id": broken\n' >>"$d/todo.jsonl"
 out="$(AGENT_AGENDA_DIR="$d" "$check" check 2>&1)"; rc=$?
@@ -69,7 +104,20 @@ out="$(AGENT_AGENDA_DIR="$d" "$check" due 2>&1)"; rc=$?
 if [[ $rc -eq 0 ]] && rg -q 'a/due' <<<"$out" && ! rg -q 'a/fut|a/done|a/gone|a/nodue' <<<"$out"; then
     ok "due: only open past items"; else bad "due (rc=$rc)" "$out"; fi
 
+# 4b. due output: raw title (no @tsv escapes); a broken item does not hide later due items
+d="$(mkstore due-raw)"
+jq -c 'if .id=="a/due" then .title="C:\\dir" else . end' "$d/todo.jsonl" >"$d/t" && mv "$d/t" "$d/todo.jsonl"
+printf '%s\n' '{"id":"a/notitle","entry":"a","state":"open","due":"2026-11-01T00:00:00Z","title":null,"links":[],"updated":"2026-12-01T00:00:00Z","updated_by":"s1"}' >>"$d/todo.jsonl"
+out="$(AGENT_AGENDA_DIR="$d" "$check" due 2>&1)"
+rg -qF 'a/due C:\dir' <<<"$out" && rg -q 'a/notitle' <<<"$out" && ok "due: raw title, null title does not abort" || bad "due raw/null title" "$out"
+
+# 4c. plain `due` on an unparseable store fails loudly
+d="$(mkstore due-broken)"; printf 'not json\n' >>"$d/todo.jsonl"
+out="$(AGENT_AGENDA_DIR="$d" "$check" due 2>&1)"; rc=$?
+[[ $rc -eq 1 ]] && rg -q 'parse error' <<<"$out" && ok "due: parse error -> rc 1" || bad "due parse error (rc=$rc)" "$out"
+
 # 5. hook mode
+d="$(mkstore hook-due)"
 out="$(: | AGENT_AGENDA_DIR="$d" "$check" due --hook)"
 ev="$(jq -r .hookSpecificOutput.hookEventName <<<"$out" 2>/dev/null)"
 ctx="$(jq -r .hookSpecificOutput.additionalContext <<<"$out" 2>/dev/null)"

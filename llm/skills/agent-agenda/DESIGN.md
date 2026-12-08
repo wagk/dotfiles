@@ -72,8 +72,13 @@ restrictions, new fields are additive.
   contention (user). Locks older than 10 min MAY be broken; breaking
   MUST be logged.
 
-- **Edit sequence:** lock, edit, append log record(s), run
-  `check.sh`, `jj commit` with the session id in the message, unlock.
+- **Edit sequence:** one bash script per change (shell state does not
+  persist between agent tool calls): `check.sh break-stale`, lock, check
+  for other locks, edit, append log record(s) (incl. one `lock-break`
+  record, `entry: null`, per stale lock removed), `check.sh`, `jj commit`
+  with `[SLOP]` and the session id, unlock. An EXIT trap discards
+  uncommitted edits and releases the lock on any failure. `check.sh` and
+  the hook also report stale locks (added after final review).
 
 - **Identity:** `CLAUDE_CODE_SESSION_ID` in `updated_by`, `log.session`,
   and the commit message. It identifies a session, not a conversation

@@ -59,41 +59,60 @@ Rules:
 
 ## Editing protocol
 
-Every change to `$S` MUST follow these steps, in order:
+Every change to the store MUST go through this script, run as **one**
+Bash invocation: write it to a file, replace the examples in step 3,
+and run it with `bash <file>`. Shell variables and `cd` do not carry over
+between tool calls, so running the steps as separate commands loses the
+lock and writes to the wrong directory.
 
-1. **Lock.** `cd "$S" && : > "$CLAUDE_CODE_SESSION_ID.lock"`
-2. **Check for other locks.**
-   `find . -maxdepth 1 -name '*.lock' ! -name "$CLAUDE_CODE_SESSION_ID.lock"`
-   If this prints anything, you MUST delete your own lock, tell the user
-   which session holds the store, and retry later. You MUST NOT loop
-   waiting.
-3. **Edit.** Write records with jq, not by hand, so JSON stays valid:
-   ```bash
-   now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-   # append an item
-   jq -nc --arg now "$now" --arg by "$CLAUDE_CODE_SESSION_ID" \
-     '{id:"uplink-outages/review-2", entry:"uplink-outages", state:"open",
-       due:"2026-12-12T01:00:00Z", title:"...", links:[], updated:$now, updated_by:$by}' >> todo.jsonl
-   # change an item
-   jq -c --arg now "$now" --arg by "$CLAUDE_CODE_SESSION_ID" \
-     'if .id == "uplink-outages/review-1" then .state = "done" | .updated = $now | .updated_by = $by else . end' \
-     todo.jsonl > todo.jsonl.new && mv todo.jsonl.new todo.jsonl
-   ```
-4. **Log.** Append one `log.jsonl` record per change, saying what
-   changed and why:
-   ```bash
-   jq -nc --arg now "$now" --arg by "$CLAUDE_CODE_SESSION_ID" \
-     '{ts:$now, session:$by, entry:"uplink-outages", item:"uplink-outages/review-1", action:"done", text:"..."}' >> log.jsonl
-   ```
-5. **Check.** `"$K/scripts/check.sh"` MUST exit 0. If it does not, fix
-   the problem, or restore the files with `jj restore`.
-6. **Commit.** `jj commit -m '<what> (session '"$CLAUDE_CODE_SESSION_ID"')'`
-7. **Unlock.** `rm "$CLAUDE_CODE_SESSION_ID.lock"`
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+S="${AGENT_AGENDA_DIR:-$HOME/.local/share/agent-agenda}"
+K="$HOME/.claude/skills/agent-agenda"
+sid="${CLAUDE_CODE_SESSION_ID:?CLAUDE_CODE_SESSION_ID is unset; do not edit the store}"
+lock="$S/$sid.lock"
+now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-Stale locks: a lock older than 10 minutes
-(`find . -maxdepth 1 -name '*.lock' -mmin +10`) is probably left over
-from an interrupted session. You MAY delete it, and you MUST log a
-`lock-break` record naming its session.
+# 0. Remove locks older than 10 min (left by interrupted sessions); logged in step 4.
+broken="$("$K/scripts/check.sh" break-stale)"
+# 1. Lock. 2. Check for other sessions' locks; on any, back off.
+: > "$lock"
+others="$(find "$S" -maxdepth 1 -name '*.lock' ! -name "$sid.lock")"
+if [[ -n "$others" ]]; then rm -f "$lock"; echo "store busy: $others" >&2; exit 3; fi
+# On exit: discard uncommitted edits (a no-op after a successful commit),
+# remove temp files, release the lock.
+trap 'jj -R "$S" restore >/dev/null 2>&1 || true; rm -f "$S"/*.new "$lock"' EXIT
+
+# 3. Edit, with jq so JSON stays valid. Examples:
+jq -nc --arg now "$now" --arg by "$sid" \
+  '{id:"uplink-outages/review-2", entry:"uplink-outages", state:"open",
+    due:"2026-12-12T01:00:00Z", title:"...", links:[], updated:$now, updated_by:$by}' >> "$S/todo.jsonl"
+jq -c --arg now "$now" --arg by "$sid" \
+  'if .id == "uplink-outages/review-1" then .state = "done" | .updated = $now | .updated_by = $by else . end' \
+  "$S/todo.jsonl" > "$S/todo.jsonl.new" && mv "$S/todo.jsonl.new" "$S/todo.jsonl"
+
+# 4. Log one record per change: what changed and why. Keep the lock-break loop.
+jq -nc --arg now "$now" --arg by "$sid" \
+  '{ts:$now, session:$by, entry:"uplink-outages", item:"uplink-outages/review-1", action:"done", text:"..."}' >> "$S/log.jsonl"
+for b in $broken; do
+  jq -nc --arg now "$now" --arg by "$sid" --arg b "$b" \
+    '{ts:$now, session:$by, entry:null, item:null, action:"lock-break", text:("removed stale lock of session " + $b)}' >> "$S/log.jsonl"
+done
+
+# 5. Check (a failure exits, and the trap discards the edits).
+"$K/scripts/check.sh"
+
+# 6. Commit. 7. Unlock (the trap).
+jj -R "$S" commit -m "[SLOP] <what changed> (session $sid)" >/dev/null
+```
+
+- Exit 3 means another session holds the store. You MUST tell the user
+  which session holds it and retry later. You MUST NOT loop waiting.
+- If `check.sh` fails, the trap discards the edit. Fix the edit and run
+  the script again.
+- Stale locks (older than 10 min) are removed by step 0 and logged in
+  step 4. `check.sh` and the session-start hook also report them.
 
 **Contention caveat.** The lock is built for low contention. Each session
 creates its own lock and then checks for others, so on any overlap every

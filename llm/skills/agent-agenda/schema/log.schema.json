@@ -3,14 +3,45 @@
   "$comment": "[SLOP] written by Claude (AI). One line of log.jsonl (append-only). Documentation: scripts/check.sh enforces these rules with jq.",
   "title": "agent-agenda log record",
   "type": "object",
-  "required": ["ts", "session", "entry", "item", "action", "text"],
+  "required": [
+    "ts",
+    "session",
+    "entry",
+    "item",
+    "action",
+    "text"
+  ],
   "additionalProperties": true,
   "properties": {
-    "ts": {"$ref": "item.schema.json#/$defs/ts"},
-    "session": {"type": "string", "minLength": 1, "description": "CLAUDE_CODE_SESSION_ID"},
-    "entry": {"type": "string", "minLength": 1},
-    "item": {"type": ["string", "null"]},
-    "action": {"type": "string", "description": "e.g. create, update, done, cancel, reschedule, note, link, lock-break, migrate"},
-    "text": {"type": "string", "minLength": 1, "description": "what was done and why; outcomes of done items go here"}
+    "ts": {
+      "$ref": "item.schema.json#/$defs/ts"
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1,
+      "description": "CLAUDE_CODE_SESSION_ID"
+    },
+    "entry": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "slug of a known entry, or null for store-level records such as lock-break"
+    },
+    "item": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "description": "e.g. create, update, done, cancel, reschedule, note, link, lock-break, migrate"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "what was done and why; outcomes of done items go here"
+    }
   }
 }
