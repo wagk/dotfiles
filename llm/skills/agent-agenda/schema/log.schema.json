@@ -26,7 +26,7 @@
         "string",
         "null"
       ],
-      "description": "slug of a known entry, or null for store-level records such as lock-break"
+      "description": "topic of a known entry, or null for store-level records such as lock-break"
     },
     "item": {
       "type": [

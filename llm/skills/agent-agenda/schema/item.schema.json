@@ -6,8 +6,8 @@
   "required": ["id", "entry", "state", "due", "title", "links", "updated", "updated_by"],
   "additionalProperties": true,
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "<slug where created>/<name>; never changes"},
-    "entry": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "slug of the owning entry in entries.jsonl"},
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "<topic where created>/<name>; never changes"},
+    "entry": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "topic of the owning entry in entries.jsonl"},
     "state": {"enum": ["open", "done", "cancelled"]},
     "due": {"oneOf": [{"$ref": "#/$defs/ts"}, {"type": "null"}], "description": "when the item surfaces at session start"},
     "title": {"type": "string", "minLength": 1},

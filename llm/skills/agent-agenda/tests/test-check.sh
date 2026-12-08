@@ -18,7 +18,7 @@ mkstore() {
     local d="$root/$1"
     mkdir -p "$d/a"
     local u='"updated":"2026-12-01T00:00:00Z","updated_by":"s1"'
-    printf '%s\n' "{\"slug\":\"a\",\"status\":\"active\",\"question\":\"q\",$u}" >"$d/entries.jsonl"
+    printf '%s\n' "{\"topic\":\"a\",\"status\":\"active\",\"question\":\"q\",$u}" >"$d/entries.jsonl"
     printf '%s\n' \
         "{\"id\":\"a/due\",\"entry\":\"a\",\"state\":\"open\",\"due\":\"2026-12-01T01:00:00Z\",\"title\":\"past, with \\\"quotes\\\"\",\"links\":[\"a/fut\"],$u}" \
         "{\"id\":\"a/fut\",\"entry\":\"a\",\"state\":\"open\",\"due\":\"2099-01-01T00:00:00Z\",\"title\":\"future\",\"links\":[\"a/due\"],$u}" \
@@ -54,7 +54,7 @@ expect_problem due-no-secs todo.jsonl    'if .id=="a/fut" then .due="2099-01-01T
 expect_problem due-offset  todo.jsonl    'if .id=="a/fut" then .due="2099-01-01T08:00:00+08:00" else . end' 'bad timestamp'
 expect_problem due-feb-30  todo.jsonl    'if .id=="a/fut" then .due="2099-02-30T00:00:00Z" else . end' 'bad timestamp.*2099-02-30'
 expect_problem unknown-entry todo.jsonl  'if .id=="a/nodue" then .entry="zzz" else . end'            'unknown entry.*zzz'
-expect_problem dup-slug    entries.jsonl '., .'                                                     'duplicate slug.*a'
+expect_problem dup-topic   entries.jsonl '., .'                                                     'duplicate topic.*a'
 expect_problem bad-status  entries.jsonl '.status="paused"'                                         'bad status.*paused'
 expect_problem log-no-session log.jsonl  '.session=""'                                             'log.*session'
 

@@ -40,13 +40,13 @@ semantic_problems() {
       def non_objects($f): to_entries[] | select(.value | type != "object") | "\($f): line \(.key + 1): not an object";
       def objects_only: map(select(type == "object"));
       ($e0 | objects_only) as $e | ($t0 | objects_only) as $t | ($l0 | objects_only) as $l
-      | ($e | map(.slug)) as $slugs
+      | ($e | map(.topic)) as $topics
       | ($t | INDEX(.id | tostring)) as $by
       | (
           ($e0 | non_objects("entries.jsonl")), ($t0 | non_objects("todo.jsonl")), ($l0 | non_objects("log.jsonl")),
-          ($e | group_by(.slug | tostring)[] | select(length > 1) | "entries.jsonl: duplicate slug: \(.[0].slug)"),
-          ($e[] | .slug as $s
-            | (select(($s | type) != "string" or ($s | test(word) | not)) | "entries.jsonl: bad slug: \($s)"),
+          ($e | group_by(.topic | tostring)[] | select(length > 1) | "entries.jsonl: duplicate topic: \(.[0].topic)"),
+          ($e[] | .topic as $s
+            | (select(($s | type) != "string" or ($s | test(word) | not)) | "entries.jsonl: bad topic: \($s)"),
               (select(.status | IN("active", "waiting-for-data", "blocked", "closed") | not) | "entries.jsonl: \($s): bad status: \(.status)"),
               (select(.question | str | not) | "entries.jsonl: \($s): missing question"),
               (select(.updated | ts_ok | not) | "entries.jsonl: \($s): bad timestamp in updated: \(.updated)"),
@@ -55,7 +55,7 @@ semantic_problems() {
           ($t[] | .id as $i
             | (select(($i | type) != "string" or ($i | test("^[a-z0-9-]+/[a-z0-9-]+$") | not)) | "todo.jsonl: bad id: \($i)"),
               (select(.state | IN("open", "done", "cancelled") | not) | "todo.jsonl: \($i): bad state: \(.state)"),
-              (select(.entry | IN($slugs[]) | not) | "todo.jsonl: \($i): unknown entry: \(.entry)"),
+              (select(.entry | IN($topics[]) | not) | "todo.jsonl: \($i): unknown entry: \(.entry)"),
               (select(has("due") | not) | "todo.jsonl: \($i): missing due (use null for none)"),
               (select(.due != null and (.due | ts_ok | not)) | "todo.jsonl: \($i): bad timestamp in due: \(.due)"),
               (select(.updated | ts_ok | not) | "todo.jsonl: \($i): bad timestamp in updated: \(.updated)"),
@@ -74,7 +74,7 @@ semantic_problems() {
               (select(.session | str | not) | "log.jsonl: line \($n): missing session"),
               # null entry = store-level record (e.g. lock-break)
               (select(.entry != null and (.entry | str | not)) | "log.jsonl: line \($n): missing entry (use null for store-level)"),
-              (select((.entry | str) and (.entry | IN($slugs[]) | not)) | "log.jsonl: line \($n): unknown entry: \(.entry)"),
+              (select((.entry | str) and (.entry | IN($topics[]) | not)) | "log.jsonl: line \($n): unknown entry: \(.entry)"),
               (select((has("item") | not) or (.item != null and (.item | str | not))) | "log.jsonl: line \($n): missing item (use null for none)"),
               (select(.action | str | not) | "log.jsonl: line \($n): missing action"),
               (select(.text | str | not) | "log.jsonl: line \($n): missing text"))

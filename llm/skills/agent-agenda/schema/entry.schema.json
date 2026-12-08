@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "[SLOP] written by Claude (AI). One line of entries.jsonl. Documentation: scripts/check.sh enforces these rules with jq, plus slug uniqueness.",
+  "$comment": "[SLOP] written by Claude (AI). One line of entries.jsonl. Documentation: scripts/check.sh enforces these rules with jq, plus topic uniqueness.",
   "title": "agent-agenda entry",
   "type": "object",
-  "required": ["slug", "status", "question", "updated", "updated_by"],
+  "required": ["topic", "status", "question", "updated", "updated_by"],
   "additionalProperties": true,
   "properties": {
-    "slug": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "unique; names the question, not the tool; renamed only on explicit user request"},
+    "topic": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "unique; names the question, not the tool; renamed only on explicit user request"},
     "status": {"enum": ["active", "waiting-for-data", "blocked", "closed"]},
     "question": {"type": "string", "minLength": 1},
     "updated": {"$ref": "item.schema.json#/$defs/ts"},

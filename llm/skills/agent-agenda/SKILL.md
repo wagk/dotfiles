@@ -30,17 +30,17 @@ $S/                    a jj repo
   entries.jsonl        one record per entry (an investigation or project)
   log.jsonl            append-only log of every change
   <session-id>.lock    exists only while that session edits
-  <slug>/README.md     Question, Context, Components, Check status, Interpreting
-  <slug>/notes.md      Decisions, findings with evidence
-  <slug>/scripts/      optional helpers
+  <topic>/README.md    Question, Context, Components, Check status, Interpreting
+  <topic>/notes.md     Decisions, findings with evidence
+  <topic>/scripts/     optional helpers
 ```
 
 Record fields are defined in `$K/schema/*.schema.json`, and
 `$K/scripts/check.sh` enforces them. In summary:
 
-- item: `id` (`<slug>/<name>`), `entry`, `state` (`open`/`done`/`cancelled`),
+- item: `id` (`<topic>/<name>`), `entry`, `state` (`open`/`done`/`cancelled`),
   `due` (or null), `title`, `links`, `updated`, `updated_by`.
-- entry: `slug`, `status` (`active`/`waiting-for-data`/`blocked`/`closed`),
+- entry: `topic`, `status` (`active`/`waiting-for-data`/`blocked`/`closed`),
   `question`, `updated`, `updated_by`.
 - log: `ts`, `session`, `entry`, `item` (or null), `action`, `text`.
 
@@ -50,9 +50,9 @@ Rules:
   (`date -u +%Y-%m-%dT%H:%M:%SZ`). Show them to the user in local time.
 - `updated_by` and `log.session` MUST be `$CLAUDE_CODE_SESSION_ID`.
 - An item's `id` MUST NOT change; its prefix is the entry it was created in.
-- Slugs MUST be unique. Before creating an entry, check `entries.jsonl`
+- Topics MUST be unique. Before creating an entry, check `entries.jsonl`
   while holding the lock.
-- A slug MUST NOT be renamed unless the user explicitly asks.
+- A topic MUST NOT be renamed unless the user explicitly asks.
 - Links: if item A lists B in `links`, B MUST list A. Add both in the
   same edit.
 - The outcome of a done or cancelled item goes in a log record's `text`.
@@ -132,8 +132,8 @@ attempts through. Do not retry in a tight loop.
    one; do not pick a default. An item without a due time is fine for
    plain todo work.
 3. Use the matching entry. If none matches, create one: an
-   `entries.jsonl` record, `<slug>/README.md` with the context the
-   conversation already holds, and `<slug>/notes.md`.
+   `entries.jsonl` record, `<topic>/README.md` with the context the
+   conversation already holds, and `<topic>/notes.md`.
 4. Follow the editing protocol, then show the user the record added.
 
 ### "update agent agenda <text>"
@@ -143,7 +143,7 @@ protocol:
 
 - state changes (done, cancelled, reopened), with the outcome in the log;
 - re-dating (`reschedule`), with the reason;
-- findings and decisions in `<slug>/notes.md`, with evidence (a command
+- findings and decisions in `<topic>/notes.md`, with evidence (a command
   and a summary of its output, or a path:line), plus a `note` log record.
   Findings are most-recent-first: insert each new finding at the top of
   the `## Findings` section, below its heading;
@@ -165,8 +165,8 @@ protocol:
 
 1. Read `entries.jsonl` and pick the entry that matches the request. If
    more than one could match, ask which.
-2. Read `<slug>/README.md` and `<slug>/notes.md`. List the entry's items
-   with `jq -c 'select(.entry == "<slug>")' todo.jsonl`, and its history
+2. Read `<topic>/README.md` and `<topic>/notes.md`. List the entry's items
+   with `jq -c 'select(.entry == "<topic>")' todo.jsonl`, and its history
    with the same filter on `log.jsonl`.
 3. Before claiming anything about current state, you SHOULD run the
    README's "Check status" commands.

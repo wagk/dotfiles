@@ -41,9 +41,9 @@ restrictions, new fields are additive.
   entries.jsonl       one record per entry (replaces INDEX.md)
   log.jsonl           append-only action log (replaces LOG.md)
   <session-id>.lock   only while a session edits
-  <slug>/README.md    Question, Context, Components, Check status, Interpreting
-  <slug>/notes.md     Decisions, findings with evidence (replaces todo.md)
-  <slug>/scripts/     optional helpers
+  <topic>/README.md   Question, Context, Components, Check status, Interpreting
+  <topic>/notes.md    Decisions, findings with evidence (replaces todo.md)
+  <topic>/scripts/    optional helpers
   ```
 
   `entries.jsonl` and `log.jsonl` as JSONL: Claude's call, for one
@@ -51,10 +51,10 @@ restrictions, new fields are additive.
 
 - **Records** (schemas in `schema/*.schema.json`, documentation only:
   no validator is installed; `scripts/check.sh` enforces them with jq):
-  - item: `id` (`<slug>/<name>`, `[a-z0-9-]+`), `entry`, `state`
+  - item: `id` (`<topic>/<name>`, `[a-z0-9-]+`), `entry`, `state`
     (`open`/`done`/`cancelled`), `due` (`YYYY-MM-DDTHH:MM:SSZ` or null),
     `title`, `links` (array of ids), `updated`, `updated_by`.
-  - entry: `slug`, `status` (`active`/`waiting-for-data`/`blocked`/`closed`),
+  - entry: `topic`, `status` (`active`/`waiting-for-data`/`blocked`/`closed`),
     `question`, `updated`, `updated_by`.
   - log: `ts`, `session`, `entry`, `item` (or null), `action`, `text`.
   - Timestamps are UTC `...Z` because jq's `fromdateiso8601` accepts only
@@ -84,9 +84,9 @@ restrictions, new fields are additive.
   and the commit message. It identifies a session, not a conversation
   (it changed within one conversation on 2026-12-08).
 
-- **Slugs (user):** unique across `entries.jsonl`; a session MUST check
+- **Topics (user):** unique across `entries.jsonl`; a session MUST check
   `entries.jsonl` under the lock before creating an entry, and
-  `check.sh` reports duplicates. Slugs MUST NOT be renamed unless the
+  `check.sh` reports duplicates. Topics MUST NOT be renamed unless the
   user explicitly asks; the rename procedure is left undefined until then.
 
 - **Links:** `links` arrays; backlinks required; `check.sh` reports
