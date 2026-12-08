@@ -5,7 +5,8 @@
   ],
   "SessionStart": [
     {"hooks": [{"type": "command", "command": "$HOME/.claude/skills/hands-off/hooks/hands-off.sh", "timeout": 10}]},
-    {"hooks": [{"type": "command", "command": "$HOME/.claude/skills/ultra-hands-off/hooks/ultra-hands-off.sh", "timeout": 10}]}
+    {"hooks": [{"type": "command", "command": "$HOME/.claude/skills/ultra-hands-off/hooks/ultra-hands-off.sh", "timeout": 10}]},
+    {"hooks": [{"type": "command", "command": "$HOME/.claude/skills/agent-agenda/hooks/agenda-due.sh", "timeout": 10}]}
   ],
   "PreToolUse": [
     {"matcher": "^(Edit|Write|MultiEdit|NotebookEdit)$",
