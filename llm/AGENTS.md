@@ -130,5 +130,27 @@ document why, not what. Obvious code MAY be uncommented. When unsure
 whether to document, follow the surrounding code's convention; ask
 only if there is none.
 
+# Global memory
+
+Facts that hold across projects (user preferences, recurring
+workflows, tool quirks) live in
+`${XDG_DATA_HOME:-$HOME/.local/share}/agents/memory/`, outside this
+repository so that personal notes are not published. Facts tied to a
+single project MUST go to the agent's per-project memory instead, if
+it has one.
+
+- You SHOULD read `MEMORY.md` in that directory at the start of a
+  session (or initialise it), before acting on any user preference.
+- You MUST write there when the user asks for a memory to be global
+  or cross-project. You MAY write there unprompted only when a fact
+  clearly does not depend on the current project.
+- Each memory MUST be one Markdown file holding one fact, named with
+  a short kebab-case slug.
+- `MEMORY.md` MUST index every memory file, one line each:
+  `- [Title](file.md) -- hook`.
+- You SHOULD update an existing memory rather than add a duplicate,
+  and MUST delete a memory once it is known to be wrong.
+- You MUST NOT store secrets, credentials, or tokens there.
+
 [RFC2119]: https://www.rfc-editor.org/rfc/rfc2119
 [RFC8174]: https://www.rfc-editor.org/rfc/rfc8174
