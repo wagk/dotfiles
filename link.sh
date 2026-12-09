@@ -45,6 +45,8 @@ merge_hooks() {
     [[ -e "$dst" ]] || { echo '{}' >"$dst" && chmod 600 "$dst"; }
     local tmp
     tmp="$(mktemp "$dst.XXXXXX")"
+    # Copy mode onto tmp so mv keeps it; chmod --reference is GNU-only.
+    cp -p "$dst" "$tmp"
     jq --slurpfile new "$src" '
         reduce ($new[0] | to_entries[]) as $e (.;
             reduce $e.value[] as $entry (.;
@@ -55,7 +57,6 @@ merge_hooks() {
     if cmp -s "$tmp" <(jq . "$dst"); then
         rm -f "$tmp"
     else
-        chmod --reference="$dst" "$tmp"
         mv "$tmp" "$dst"
         echo "merge: $dst <- $src"
     fi
