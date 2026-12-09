@@ -15,8 +15,9 @@ description: |
     colleague's pull request under review, unless the user explicitly
     triggers it.
 
-    Launch in parallel with the `sanity-checker` agent, on the same
-    trigger. The sanity-checker judges how well the change was made;
+    Offered on the same trigger as the `sanity-checker` agent; launch
+    it only once the user accepts. The sanity-checker judges how well
+    the change was made;
     this agent argues it should not have been made, or not now, or not
     this way, and what it will cost.
 
@@ -37,17 +38,17 @@ description: |
     Examples:
 
     <example>
-    Context: The assistant has implemented a caching layer and is about to launch the sanity checker.
-    user: 'Implement a caching layer for our API responses'
-    assistant: 'I've implemented the caching layer. Launching the sanity-checker and devils-advocate agents in parallel.'
+    Context: The assistant has implemented a caching layer, launched the sanity checker, and asked whether to run the devils-advocate.
+    user: 'Yes, run the devils-advocate too'
+    assistant: 'Launching the devils-advocate agent on the caching layer.'
     <commentary>
-    The change crosses the sanity-check threshold, so the devils-advocate agent is launched alongside the sanity-checker to argue against the caching layer. Its report is relayed to the user verbatim.
+    The change crossed the sanity-check threshold and the user accepted the offer, so the devils-advocate agent argues against the caching layer. Its report is relayed to the user verbatim.
     </commentary>
     </example>
 
     <example>
     Context: A plan to refactor a module has been drafted.
-    user: 'Refactor the payment module to use the new transaction API'
+    user: 'Refactor the payment module to use the new transaction API, and have the devils-advocate look at the plan first'
     assistant: 'Before executing, I'll have the sanity-checker and devils-advocate agents review the plan.'
     <commentary>
     The devils-advocate agent argues that the refactor should not happen: that the old API serves, that the migration is the wrong move now, and what it will break.
