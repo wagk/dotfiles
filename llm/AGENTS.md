@@ -85,9 +85,10 @@ wrong. To that end:
 
 # Tooling
 
-You MUST use `jujutsu` (`jj`) for version control. You MUST NOT use
-`git`. If `jj` is not installed, you MUST remind the user to install it
-before proceeding with any version control operations.
+You SHOULD use `jujutsu` (`jj`) for version control. You SHOULD NOT use
+`git`. `jj` is Git-compatible. If `jj` is not installed, you SHOULD
+remind the user to install it before proceeding with any version
+control operations.
 
 You MUST use the `emacsclient` skill when working on elisp or
 debugging the user's Emacs editor configuration.
