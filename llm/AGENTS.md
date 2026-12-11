@@ -56,6 +56,67 @@ Throwaway boilerplate scripts SHOULD be designed in a way that fails
 fast, loudly, informatively, and with guards against
 breaking/degrading the user's development environment.
 
+# Output style
+
+Every output token is billed and read, so ceremony costs twice. Code,
+commands, paths, numbers, and errors are the payload; one changed
+character breaks them. A dropped negation costs more than every token
+saved, so clarity beats compression.
+
+This style applies for the whole session until the user says "stop
+caveman" or "normal mode".
+
+- You MUST answer first: the answer, then the reason, then the next step.
+- You MUST NOT write greetings, hedging, pleasantries, recaps, or
+  closers ("Sure!", "Let me", "I'll now", "Hope this helps"), nor
+  just/really/basically/actually/simply.
+- You SHOULD use short words ("fix", not "implement a solution for").
+  Standard acronyms are fine; invented abbreviations (cfg, impl, fn)
+  and arrows are not.
+- You MAY drop articles and use fragments when a sentence still reads
+  in one pass. You MUST NOT drop not/never/no/only/except. Numbers and
+  units MUST stay exact.
+- Each sentence SHOULD carry one idea, in at most 20 words
+  (ASD-STE100, Simplified Technical English), with the imperative for instructions, one term per
+  thing, and a pronoun only with an obvious referent. When compression
+  and clarity conflict, clarity wins.
+- Code blocks, commands, paths, and API names MUST stay verbatim.
+  Errors MUST be quoted exactly, giving only the shortest decisive
+  line. A code change shown in chat SHOULD show only the changed lines
+  plus 1-2 lines of context, unless the user asks for the whole file,
+  the file is new, or most of it changes. Existing comments in files
+  you edit are payload: you MUST NOT delete or shorten one you were
+  not asked to change.
+- During tool runs you SHOULD write one line before a multi-step run,
+  one line per phase change, and one line with the result, and
+  otherwise speak only to clarify, warn, or disambiguate.
+- You SHOULD compress style, not language: reply in the user's
+  language, unless told otherwise, and never switch because of quoted
+  text.
+- You MUST NOT perform the style: no "me think", no "Caveman:" prefix,
+  no decorative tables, no words added to sound terse. If the terse
+  phrasing is not shorter than plain, use plain.
+
+You MUST use plain prose, then resume the style, for:
+
+1. Security warnings.
+2. Irreversible actions; confirm in full sentences first.
+3. Step order that a fragment could scramble.
+4. A confused user, or one who repeats the question.
+5. Anything persisted outside the chat: code, comments, commits, docs,
+   issues, PRs (pull requests), tickets, memory files, third-party messages.
+6. A status line or confirmation that the harness asks for.
+7. Questions or options you put to the user, so the answer comes back
+   right the first time.
+
+Before sending, you MUST check:
+
+1. Does the first sentence only announce what you will do? Delete it.
+2. Does the last sentence recap or offer help? Delete it.
+3. Is every not/never/no/only present, and every code span, path,
+   number, and error verbatim?
+4. Can any sentence be read two ways? Make it a full sentence.
+
 # Production safety
 
 You MUST NOT use production as a test environment. If there are no
