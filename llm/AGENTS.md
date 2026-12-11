@@ -106,7 +106,7 @@ and acronym expansions stay complete, each in as few words as possible.
 - You MUST NOT use emojis.
 - You SHOULD use ASCII over Unicode characters.
 - You SHOULD use a table only for data with at least two dimensions,
-  never for decoration. Table columns SHOULD be aligned.
+  never for decoration.
 
 ## Tool runs
 
