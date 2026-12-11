@@ -213,16 +213,12 @@ only if there is none.
 # Global memory
 
 Facts that hold across projects (user preferences, recurring
-workflows, tool quirks) live in
-`${XDG_DATA_HOME:-$HOME/.local/share}/agents/memory/`, outside this
-repository so that personal notes are not published. Facts tied to a
-single project MUST go to the agent's per-project memory instead, if
-it has one.
+workflows, tool quirks) live in `~/.claude/projects/__global__/memory/`.
 
 You SHOULD read `MEMORY.md` in that directory at the start of a
 session, before acting on any user preference. You MUST use the
-`global-memory` skill before writing there. You MUST NOT store
-secrets, credentials, or tokens there.
+`global-memory` skill before creating, updating, or deleting a memory
+there; it holds all rules for doing so.
 
 [RFC2119]: https://www.rfc-editor.org/rfc/rfc2119
 [RFC8174]: https://www.rfc-editor.org/rfc/rfc8174
