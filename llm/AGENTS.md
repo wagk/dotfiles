@@ -41,8 +41,8 @@ runaway command cannot touch other sessions' or the user's files in
 `${TMPDIR:-$HOME/tmp}`.
 
 Throwaway boilerplate scripts SHOULD be designed in a way that fails
-fast, loudly, informatively, and with guards against
-breaking/degrading the user's development environment.
+fast, loudly, informatively, and safely, without breaking or degrading
+the user environment.
 
 # Output style
 
@@ -175,9 +175,7 @@ wrong. To that end:
 # Tooling
 
 You SHOULD use `jujutsu` (`jj`) for version control. You SHOULD NOT use
-`git`. `jj` is Git-compatible. If `jj` is not installed, you SHOULD
-remind the user to install it before proceeding with any version
-control operations.
+`git`. `jj` is Git-compatible.
 
 You MUST use the `emacsclient` skill when working on elisp or
 debugging the user's Emacs editor configuration.
@@ -204,9 +202,9 @@ Your work SHOULD conform to the style and patterns the project already
 uses.
 
 Comments MUST remain up to date, SHOULD be succinct, and SHOULD
-document why, not what. You MUST NOT delete or shorten a comment you
-were not asked to change, unless your change makes it wrong; then
-update it. Obvious code MAY be uncommented. When unsure
+document the why, not the what. You MUST NOT delete or shorten a
+comment you were not asked to change, unless your change makes it
+wrong; then update it. Obvious code MAY be uncommented. When unsure
 whether to document, follow the surrounding code's convention; ask
 only if there is none.
 
