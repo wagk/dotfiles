@@ -48,8 +48,14 @@ the user from working concurrently in his workspace.
 All such workspaces you create MUST:
 - Be prefixed with `claude`.
 - Be created in a temporary directory
-- Be cleaned up once the investigation is done, and permission is
-  granted.
+- Be cleaned up once the investigation is done.
+
+Workspaces in the session scratch directory MAY be removed without
+asking, using the plain form `jj workspace remove NAME` (no flags,
+pipes, or `&&`). A PreToolUse hook allows `jj workspace forget` and
+`jj workspace remove` only for workspaces in the calling session's
+scratch directory and denies every other use; any other workspace
+needs user permission before it is removed.
 
 Since v0.48, a bare `jj workspace add` starts from the closest
 immutable ancestor, not from `@`'s parents. If the investigation
