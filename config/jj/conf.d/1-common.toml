@@ -289,7 +289,8 @@ for f in "${files[@]}"; do
 done
 for m in "$tmp"/*/*; do
   src=${files[10#$(basename "$(dirname "$m")")]}
-  git mailinfo "$tmp/msg" "$tmp/patch" <"$m" >"$tmp/info"
+  # -b: strip only [PATCH ...] from the subject, not tags like [SLOP].
+  git mailinfo -b "$tmp/msg" "$tmp/patch" <"$m" >"$tmp/info"
   field() { sed -n "s/^$1: //p" "$tmp/info"; }
   if [ ! -s "$tmp/patch" ]; then
     echo "jj patch-apply: skip (no diff): $src: $(field Subject)" >&2
