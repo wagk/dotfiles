@@ -244,7 +244,7 @@ exec git --git-dir="$gitdir" format-patch "$@" "${range[@]}"
 doc = """
 Apply mail patches (`git format-patch` output, mbox files, or bare
 diffs) as one new revision each, keeping author, date and message.
-Usage: `jj patch-apply [GIT-APPLY-OPTS...] PATCH...`
+Usage: `jj patch-apply [GIT-APPLY-OPTS...] [PATCH...]`
 
 Starts on `@` if it is empty and undescribed, else on `jj new`.
 Leaves an empty `@` on top. Options starting with `-` go to
@@ -260,7 +260,12 @@ child of the previous. Order follows the arguments, not the patch
 numbers; a glob sorts the `000N-` names from patch-format into series
 order. There is no `--onto`: pick the base with `jj new` first.
 
+With no PATCH, applies every `*.patch` in the current directory, in
+glob order. Unless ignored, patch files inside the repo are themselves
+snapshotted into `@`, so they end up in a revision below the series.
+
 Examples:
+  jj patch-apply                                  # ./*.patch
   jj new 'trunk()' && jj patch-apply /tmp/series/*.patch  # chain on trunk
   jj patch-apply fix.mbox                         # every message, in order
   jj patch-apply a.patch b.mbox c.patch           # a, b's messages, then c
@@ -272,7 +277,11 @@ die() { echo "jj patch-apply: $*" >&2; exit 1; }
 gitdir=$(jj git root) || die "needs a Git-backed repo"
 opts=() files=()
 for a; do case $a in -*) opts+=("$a") ;; *) files+=("$a") ;; esac; done
-[ ${#files[@]} -gt 0 ] || die "usage: jj patch-apply [GIT-APPLY-OPTS...] PATCH..."
+if [ ${#files[@]} -eq 0 ]; then
+  files=(*.patch)
+  # An unmatched glob stays literal.
+  [ -e "${files[0]}" ] || die "no PATCH given and no *.patch in $PWD"
+fi
 root=$(jj root)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
